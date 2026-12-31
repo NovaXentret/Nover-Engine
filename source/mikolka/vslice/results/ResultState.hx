@@ -476,6 +476,9 @@ class ResultState extends MusicBeatSubState
               restartTrack: true
             });
         });
+        // The game already pauses "FlxG.sound.music" by itself when the window loses focus.
+        // Being on the list too paused it twice, and then no song could resume after that.
+        FlxG.sound.list.remove(FlxG.sound.music, true);
       }
       else
       {

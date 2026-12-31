@@ -268,6 +268,7 @@ class SchoolErect extends BaseStage
 				}
 			default:
 				{
+					if (objects.Character3D.is3D(sprite)) rim.setAdjustColor(-28, -10, 4, -18); // Models have darker colors than pixel art, the normal values turn them black
 					rim.angle = 90;
 					rim.threshold = 0.1;
 					sprite.shader = rim;

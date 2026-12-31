@@ -1,0 +1,57 @@
+{
+	"file": "fluid.fbx",
+	"mirror_player": true,
+	"animations": {
+		"idle": {"length": 2, "beats": 2, "pose": {"hips": [0.014, -0.085, -0.01], "hipsTurn": [2, 0, 1.5], "spine": [4, 2, -2.5], "head": [1, -1, 4], "armL": [0.36, -1, -0.12], "forearmL": [0.22, -0.95, 0.24], "armR": [-0.36, -1, 0.04], "forearmR": [-0.2, -0.9, 0.46], "footL": [0.05, 0, 0.03], "footR": [-0.05, 0, -0.03], "kneeL": [0.35, 0, 1], "kneeR": [-0.35, 0, 1], "fists": [0.25, 0.25]}, "face": {"smile": 0.9}, "keys": [
+			{"time": 0.1, "pose": {"hips": [0.016, -0.095, -0.01]}},
+			{"time": 0.6, "pose": {"hips": [0.004, -0.035, 0], "hipsTurn": [0, 0, 0.5], "spine": [0, 0, -0.5], "head": [-3, 0, 1], "armL": [0.34, -1, -0.04], "forearmL": [0.2, -0.95, 0.34], "armR": [-0.34, -1, -0.04], "forearmR": [-0.2, -0.95, 0.34]}},
+			{"time": 1, "pose": {"hips": [-0.014, -0.085, -0.01], "hipsTurn": [2, 0, -1.5], "spine": [4, -2, 2.5], "head": [1, 1, -4], "armL": [0.36, -1, 0.04], "forearmL": [0.2, -0.9, 0.46], "armR": [-0.36, -1, -0.12], "forearmR": [-0.22, -0.95, 0.24]}},
+			{"time": 1.1, "pose": {"hips": [-0.016, -0.095, -0.01]}},
+			{"time": 1.6, "pose": {"hips": [-0.004, -0.035, 0], "hipsTurn": [0, 0, -0.5], "spine": [0, 0, 0.5], "head": [-3, 0, -1], "armL": [0.34, -1, -0.04], "forearmL": [0.2, -0.95, 0.34], "armR": [-0.34, -1, -0.04], "forearmR": [-0.2, -0.95, 0.34]}},
+			{"time": 2, "pose": {"hips": [0.014, -0.085, -0.01], "hipsTurn": [2, 0, 1.5], "spine": [4, 2, -2.5], "head": [1, -1, 4], "armL": [0.36, -1, -0.12], "forearmL": [0.22, -0.95, 0.24], "armR": [-0.36, -1, 0.04], "forearmR": [-0.2, -0.9, 0.46]}}
+		]},
+		"singLEFT": {"base": "idle", "length": 0.6, "pop": 0.24, "bounce": 0.08, "pose": {"hips": [-0.05, -0.07, 0], "hipsTurn": [0, -5, -3], "spine": [0, -7, 8], "neck": [0, -1, 0], "head": [-3, -5, 5], "armL": [0.34, -1, -0.04], "forearmL": [0.2, -0.95, 0.34], "armR": [-0.72, -0.42, 0.4], "forearmR": [-0.75, 0.35, 0.55], "handR": [0, 0, -8], "fists": [0.25, 0.05]}, "face": {"smile": 0.6, "ee": 0.9}},
+		"singRIGHT": {"base": "idle", "length": 0.6, "pop": 0.24, "bounce": 0.08, "pose": {"hips": [0.05, -0.07, 0], "hipsTurn": [0, 5, 3], "spine": [3, 8, -7], "neck": [0, 1, 0], "head": [-3, 5, -5], "armL": [0.62, -0.4, 0.6], "forearmL": [0.55, 0.3, 0.8], "handL": [0, 0, 8], "armR": [-0.34, -1, -0.04], "forearmR": [-0.2, -0.95, 0.34], "fists": [0.05, 0.25]}, "face": {"smile": 0.6, "ih": 0.9}},
+		"singUP": {"base": "idle", "length": 0.6, "pop": 0.24, "bounce": 0.08, "pose": {"hips": [0, -0.015, 0.01], "hipsTurn": [0, 0, 0], "spine": [-7, -2, 2], "neck": [-3, 0, 0], "head": [-8, 0, 4], "shoulderR": [0, 0, -6], "armL": [0.34, -1, -0.04], "forearmL": [0.2, -0.95, 0.34], "armR": [-0.72, -0.1, 0.5], "forearmR": [-0.25, 1, 0.25], "fists": [0.25, 0.05]}, "face": {"smile": 0.6, "aa": 0.9}},
+		"singDOWN": {"base": "idle", "length": 0.6, "pop": 0.24, "bounce": 0.08, "pose": {"hips": [0, -0.15, -0.05], "hipsTurn": [6, 0, 0], "spine": [11, 3, -2], "neck": [-4, 0, 0], "head": [-9, -2, -5], "armL": [0.45, -0.88, 0.15], "forearmL": [0.1, -0.5, 0.85], "armR": [-0.45, -0.88, 0.15], "forearmR": [-0.1, -0.5, 0.85], "kneeL": [0.5, 0, 1], "kneeR": [-0.5, 0, 1], "fists": [0.3, 0.3]}, "face": {"smile": 0.6, "oh": 0.9}},
+		"singLEFTmiss": {"base": "idle", "length": 0.5, "pop": 0.25, "bounce": 0, "pose": {"hips": [-0.04, -0.08, -0.03], "hipsTurn": [0, -5, -2], "spine": [7, -9, 7], "neck": [2, 0, 0], "head": [6, 8, 6], "shoulderR": [0, 0, -6], "armL": [0.34, -1, -0.04], "forearmL": [0.2, -0.95, 0.34], "armR": [-0.6, -0.6, 0.45], "forearmR": [-0.2, 0.4, 0.85], "fists": [0.25, 0.2]}, "face": {"sad": 1, "surprised": 0.4, "ee": 0.5}},
+		"singRIGHTmiss": {"base": "idle", "length": 0.5, "pop": 0.25, "bounce": 0, "pose": {"hips": [0.04, -0.08, -0.03], "hipsTurn": [0, 5, 2], "spine": [7, 9, -7], "neck": [2, 0, 0], "head": [6, -8, -6], "shoulderL": [0, 0, 6], "armL": [0.6, -0.6, 0.45], "forearmL": [0.2, 0.4, 0.85], "armR": [-0.34, -1, -0.04], "forearmR": [-0.2, -0.95, 0.34], "fists": [0.2, 0.25]}, "face": {"sad": 1, "surprised": 0.4, "ih": 0.5}},
+		"singUPmiss": {"base": "idle", "length": 0.5, "pop": 0.25, "bounce": 0, "pose": {"hips": [0, -0.06, -0.04], "hipsTurn": [0, 0, 0], "spine": [-1, 3, 3], "neck": [2, 0, 0], "head": [6, 6, 7], "shoulderL": [0, 0, 8], "shoulderR": [0, 0, -8], "armL": [0.55, -0.6, 0.5], "forearmL": [-0.15, 0.8, 0.5], "armR": [-0.55, -0.6, 0.5], "forearmR": [0.15, 0.8, 0.5], "fists": [0.3, 0.3]}, "face": {"sad": 1, "surprised": 0.4, "aa": 0.5}},
+		"singDOWNmiss": {"base": "idle", "length": 0.5, "pop": 0.25, "bounce": 0, "pose": {"hips": [0, -0.15, -0.05], "hipsTurn": [6, 0, 0], "spine": [18, -4, 0], "head": [2, -6, 6], "armL": [0.38, -0.95, 0.15], "forearmL": [0.08, -0.95, 0.35], "armR": [-0.38, -0.95, 0.15], "forearmR": [-0.08, -0.95, 0.35], "kneeL": [0.15, 0, 1], "kneeR": [-0.15, 0, 1], "fists": [0.3, 0.3]}, "face": {"sad": 1, "surprised": 0.4, "oh": 0.5}},
+		"singLEFT-alt": {"base": "idle", "length": 0.7, "pop": 0.12, "bounce": 0.05, "pose": {"hips": [0.11, -0.15, 0.1], "hipsTurn": [-20, 38, 0], "spine": [-13, 8, 0], "neck": [16, 0, 0], "head": [17, -12, 0], "armL": [0.3, -0.9, -0.35], "forearmL": [-0.15, -0.95, 0.2], "armR": [0.05, -0.5, 0.88], "forearmR": [0.1, -0.45, 0.9], "footL": [0.06, 0, 0.06], "footR": [-0.1, 0.07, -0.12], "kneeL": [0.7, 0, 0.8], "kneeR": [0.8, 0, 0.7], "fists": [0.4, 1], "point": [0, 1]}, "face": {"angry": 0.6, "aa": 0.4, "smile": 0.3}, "keys": [
+			{"time": 0.2, "face": {"angry": 0.7, "smile": 0.4, "blink": 0.2}},
+			{"time": 0.7}
+		]},
+		"singRIGHT-alt": {"base": "idle", "length": 0.7, "pop": 0.25, "bounce": 0.1, "pose": {"hips": [0.08, -0.09, 0.03], "hipsTurn": [2, 9, 3], "spine": [6, 10, -7], "neck": [-2, 0, 0], "head": [-7, -4, 6], "shoulderL": [0, -6, 6], "armL": [0.55, 0.02, 0.95], "forearmL": [0.45, 0.1, 1], "armR": [-0.45, -0.88, -0.12], "forearmR": [-0.05, -0.3, 0.95], "footL": [0.1, 0, 0.09], "footR": [-0.09, 0, -0.08], "kneeL": [0.45, 0, 1], "fists": [1, 0.6], "point": [1, 0]}, "face": {"ih": 0.7, "aa": 0.4, "smile": 0.8, "winkL": 1}, "keys": [
+			{"time": 0.7}
+		]},
+		"singUP-alt": {"base": "idle", "length": 0.7, "pose": {"hips": [0, 0.03, 0], "hipsTurn": [-2, 0, 0], "spine": [-7, 0, 0], "neck": [-3, 0, 0], "head": [-8, 0, 4], "shoulderL": [0, 0, 8], "shoulderR": [0, 0, -8], "armL": [0.7, 0.35, 0.35], "forearmL": [0.2, 1, 0.2], "armR": [-0.7, 0.35, 0.35], "forearmR": [-0.2, 1, 0.2], "footL": [0.06, 0.03, 0.02], "footR": [-0.06, 0.03, -0.02], "kneeL": [0.4, 0, 1], "kneeR": [-0.4, 0, 1], "fists": [0.8, 0.8]}, "face": {"aa": 0.9, "smile": 1, "happy": 1}, "keys": [
+			{"time": 0.12, "pose": {"hips": [0, 0.13, 0], "footL": [0.07, 0.17, -0.08], "footR": [-0.07, 0.13, -0.05]}},
+			{"time": 0.26, "pose": {"hips": [0, -0.09, -0.02], "spine": [1, 0, 0], "head": [-5, 0, 4], "footL": [0.06, 0, 0.03], "footR": [-0.06, 0, -0.02]}},
+			{"time": 0.42, "pose": {"hips": [0, -0.03, 0], "spine": [-7, 0, 0], "head": [-8, 0, 4]}},
+			{"time": 0.7}
+		]},
+		"singDOWN-alt": {"base": "idle", "length": 0.7, "pop": 0.3, "bounce": 0.12, "pose": {"hips": [-0.06, -0.2, -0.05], "hipsTurn": [8, -4, 2], "spine": [13, -4, -5], "neck": [-4, 0, 0], "head": [-12, 6, 7], "shoulderL": [0, 0, 4], "shoulderR": [0, 0, -4], "armL": [0.6, -0.75, -0.1], "forearmL": [0.1, 0.15, 0.95], "armR": [-0.6, -0.75, -0.1], "forearmR": [-0.1, 0.15, 0.95], "footL": [0.13, 0, 0.04], "footR": [-0.1, 0, -0.02], "kneeL": [0.6, 0, 1], "kneeR": [-0.6, 0, 1], "fists": [1, 1]}, "face": {"oh": 0.6, "aa": 0.4, "smile": 1}, "keys": [
+			{"time": 0.7}
+		]},
+		"hey": {"base": "idle", "length": 0.8, "bounce": 0.12, "pose": {"hips": [-0.03, -0.03, 0], "hipsTurn": [0, 0, -3], "spine": [-3, -3, 5], "head": [-4, 0, -7], "shoulderL": [0, 0, 8], "armL": [0.72, 0.2, 0.35], "forearmL": [0.4, 1, 0.2], "handL": [0, 0, -8], "armR": [-0.34, -1, -0.04], "forearmR": [-0.2, -0.95, 0.34], "fists": [0, 0.25]}, "face": {"aa": 0.5, "smile": 1, "happy": 1, "blush": 1}, "keys": [
+			{"time": 0.2, "pose": {"forearmL": [-0.1, 1, 0.2], "handL": [0, 0, 10]}},
+			{"time": 0.4, "pose": {"forearmL": [0.4, 1, 0.2], "handL": [0, 0, -8]}},
+			{"time": 0.6, "pose": {"forearmL": [-0.1, 1, 0.2], "handL": [0, 0, 10]}},
+			{"time": 0.8, "pose": {"forearmL": [0.4, 1, 0.2], "handL": [0, 0, -8]}}
+		]},
+		"ugh": {"base": "idle", "length": 1.1, "pose": {"hips": [0.03, -0.04, 0], "hipsTurn": [0, 0, -6], "spine": [-2, 0, 4], "neck": [4, 0, 0], "head": [10, 10, -6], "armL": [0.45, -0.75, 0.5], "forearmL": [-0.2, 0.6, 0.8], "handL": [0, 0, -10], "armR": [-0.8, -0.55, -0.25], "forearmR": [0.72, -0.5, 0.48], "footL": [0.04, 0, 0.06], "footR": [-0.04, 0, -0.06], "kneeL": [0.2, 0, 1], "kneeR": [-0.3, 0, 1], "fists": [0.4, 0.2]}, "face": {"blink": 0.6, "angry": 0.3}, "keys": [
+			{"time": 0.14, "pose": {"hips": [-0.08, -0.09, 0], "hipsTurn": [0, 0, 9], "spine": [-6, -4, -10], "neck": [-4, -6, 0], "head": [-16, -14, -14], "shoulderL": [0, 0, 10], "armL": [0.72, -0.45, 0.45], "forearmL": [0.72, 0.62, 0.3], "handL": [0, 0, -45], "fists": [0, 0.2]}, "face": {"oh": 0.5, "aa": 0.5, "blink": 0.75}},
+			{"time": 0.3, "pose": {"hips": [-0.07, -0.07, 0], "head": [-14, -10, -16], "handL": [0, 0, -30]}, "face": {"oh": 0.4, "aa": 0.5, "blink": 0.8}},
+			{"time": 0.5, "pose": {"hips": [-0.08, -0.09, 0], "head": [-12, -18, -12], "handL": [0, 0, -50]}, "face": {"oh": 0.4, "aa": 0.3, "blink": 0.6}},
+			{"time": 0.75, "pose": {"hips": [-0.07, -0.07, 0], "head": [-14, -10, -16], "handL": [0, 0, -30]}, "face": {"smile": 0.3, "blink": 0.5}},
+			{"time": 1.1, "face": {"smile": 0.4, "blink": 0.45}}
+		]},
+		"firstDeath": {"base": "idle", "length": 2.3, "face": {"aa": 0.8, "surprised": 1}, "keys": [
+			{"time": 0.6, "face": {"aa": 0.3, "sad": 1}},
+			{"time": 1.5, "face": {"sad": 1, "blink": 1}}
+		]},
+		"deathLoop": {"base": "idle", "length": 2.4, "loop": true, "face": {"sad": 1, "blink": 1}},
+		"deathConfirm": {"base": "deathLoop", "length": 1.5, "face": {"aa": 0.9, "smile": 1, "happy": 1, "blush": 1}}
+	}
+}

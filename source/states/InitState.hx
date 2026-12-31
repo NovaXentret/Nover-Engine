@@ -36,6 +36,7 @@ class InitState extends MusicBeatState
 		#if (cpp && windows)
 		trace("Fixing DPI aware:");
 		backend.Native.fixScaling();
+		novasthings.utils.WindowUtils.setDefaults();
 		#end
 
 		#if CHECK_FOR_UPDATES

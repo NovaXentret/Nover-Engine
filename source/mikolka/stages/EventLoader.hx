@@ -46,6 +46,7 @@ class EventLoader extends BaseStage {
 
         if(VsliceOptions.LEGACY_BAR) new LegacyScoreBars();
         new VSliceEvents();
+        new novasthings.objects.CustomEvents();
         if(name == "tank" || name == "tankmanBattlefieldErect") new TankmanStagesAddons();
 
         currentStage = switch (name)

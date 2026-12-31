@@ -169,6 +169,19 @@ class HScript extends Iris
 		set('Achievements', Achievements);
 		#end
 		set('Character', Character);
+		set('Character3D', objects.Character3D);
+		set('WindowUtils', novasthings.utils.WindowUtils);
+		set('ArrayTools', novasthings.functions.ArrayTools);
+		set('ColorUtils', novasthings.functions.ColorUtils);
+		set('Extras', novasthings.functions.Extras);
+		set('KeyboardTools', novasthings.functions.KeyboardTools);
+		set('MathTools', novasthings.functions.MathTools);
+		set('ShaderUtils', novasthings.functions.ShaderUtils);
+		set('PostRuntimeShader', novasthings.shaders.PostRuntimeShader);
+		#if cpp
+		set('ModelSprite', objects.ModelSprite);
+		set('Wind', backend.model3d.Wind);
+		#end
 		set('Alphabet', Alphabet);
 		set('Note', objects.Note);
 		set('CustomSubstate', CustomSubstate);

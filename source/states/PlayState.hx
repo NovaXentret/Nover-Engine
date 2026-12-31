@@ -35,6 +35,7 @@ import openfl.filters.ShaderFilter;
 import objects.VideoSprite;
 import objects.Note.EventNote;
 import objects.*;
+import novasthings.objects.ImageBar;
 #if LUA_ALLOWED
 import psychlua.*;
 #else
@@ -170,6 +171,9 @@ class PlayState extends MusicBeatState
 	public var maxCombo:Int = 0;
 
 	public var healthBar:Bar;
+	/** Stages and scripts can choose the bar with these on `create`. `null` uses the one of the player's settings. **/
+	public var healthBarSkin:String = null;
+	public var healthBarSettings:BarSettings = null;
 	public var timeBar:Bar;
 
 	var songPercent:Float = 0;
@@ -282,8 +286,10 @@ class PlayState extends MusicBeatState
 	{
 		// trace('Playback Rate: ' + playbackRate);
 		_lastLoadedModDirectory = Mods.currentModDirectory;
+		var isSeamlessSwitch:Bool = seamlessSwitch;
+		seamlessSwitch = false;
 		#if STRICT_LOADING_SCREEN
-		if (!backend.ClientPrefs.data.strictLoadingScreen)
+		if (!backend.ClientPrefs.data.strictLoadingScreen && !isSeamlessSwitch)
 		{
 			CacheSystem.clearStoredMemory();
 			CacheSystem.clearUnusedMemory();
@@ -380,6 +386,7 @@ class PlayState extends MusicBeatState
 		DAD_X = stageData.opponent[0];
 		DAD_Y = stageData.opponent[1];
 
+		backend.model3d.Wind.load(stageData.wind);
 		if (stageData.camera_speed != null)
 			cameraSpeed = stageData.camera_speed;
 
@@ -399,7 +406,20 @@ class PlayState extends MusicBeatState
 		dadGroup = new FlxSpriteGroup(DAD_X, DAD_Y);
 		gfGroup = new FlxSpriteGroup(GF_X, GF_Y);
 
+		#if cpp
+		var stage3D:objects.ModelStage = null;
+		if (stageData.model3D != null)
+		{
+			stage3D = new objects.ModelStage(stageData.model3D);
+			add(stage3D); // Behind everything else
+			variables.set('stage3D', stage3D);
+		}
+		#end
 		EventLoader.addstage(curStage);
+		new novasthings.objects.FightMode();
+		#if cpp
+		if (stage3D != null) new novasthings.objects.Stage3DEvents(stage3D);
+		#end
 		if (isPixelStage)
 			introSoundsSuffix = '-pixel';
 
@@ -413,17 +433,17 @@ class PlayState extends MusicBeatState
 		{
 			if (SONG.gfVersion == null || SONG.gfVersion.length < 1)
 				SONG.gfVersion = 'gf'; // Fix for the Chart Editor
-			gf = new Character(0, 0, SONG.gfVersion);
+			gf = Character3D.create(0, 0, SONG.gfVersion);
 			startCharacterPos(gf);
 			gfGroup.scrollFactor.set(1, 1);
 			gfGroup.add(gf);
 		}
 
-		dad = new Character(0, 0, SONG.player2);
+		dad = Character3D.create(0, 0, SONG.player2);
 		startCharacterPos(dad, true);
 		dadGroup.add(dad);
 
-		boyfriend = new Character(0, 0, SONG.player1, true);
+		boyfriend = Character3D.create(0, 0, SONG.player1, true);
 		startCharacterPos(boyfriend);
 		boyfriendGroup.add(boyfriend);
 
@@ -548,7 +568,8 @@ class PlayState extends MusicBeatState
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 		moveCameraSection();
 
-		healthBar = new Bar(0, FlxG.height * (!ClientPrefs.data.downScroll ? 0.89 : 0.11), 'healthBar', function()
+		var barY:Float = FlxG.height * (!ClientPrefs.data.downScroll ? 0.89 : 0.11);
+		var barValue:Void->Float = function()
 		{
 			if (ClientPrefs.data.vsliceSmoothBar)
 			{
@@ -556,7 +577,16 @@ class PlayState extends MusicBeatState
 				return healthLerp;
 			}
 			return health;
-		}, 0, 2);
+		};
+		if (healthBarSettings == null)
+			healthBarSettings = ImageBar.findSettings(healthBarSkin != null ? healthBarSkin : ClientPrefs.data.healthBarSkin, dad, boyfriend);
+		if (healthBarSettings != null)
+		{
+			healthBar = new ImageBar(0, barY, healthBarSettings, FlxColor.RED, FlxColor.LIME, barValue, 0, 2);
+			healthBar.y += (19 - healthBar.barHeight) / 2; // Same center as the normal one
+		}
+		else
+			healthBar = new Bar(0, barY, 'healthBar', barValue, 0, 2);
 		healthBar.screenCenter(X);
 		healthBar.leftToRight = false;
 		healthBar.scrollFactor.set();
@@ -566,18 +596,18 @@ class PlayState extends MusicBeatState
 		uiGroup.add(healthBar);
 
 		iconP1 = new HealthIcon(boyfriend.healthIcon, true);
-		iconP1.y = healthBar.y - 75;
+		iconP1.y = barY - 75;
 		iconP1.visible = !ClientPrefs.data.hideHud;
 		iconP1.alpha = ClientPrefs.data.healthBarAlpha;
 		uiGroup.add(iconP1);
 
 		iconP2 = new HealthIcon(dad.healthIcon, false);
-		iconP2.y = healthBar.y - 75;
+		iconP2.y = barY - 75;
 		iconP2.visible = !ClientPrefs.data.hideHud;
 		iconP2.alpha = ClientPrefs.data.healthBarAlpha;
 		uiGroup.add(iconP2);
 
-		scoreTxt = new FlxText(0, healthBar.y + 40, FlxG.width, "", 20);
+		scoreTxt = new FlxText(0, barY + 40, FlxG.width, "", 20);
 		scoreTxt.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		scoreTxt.scrollFactor.set();
 		scoreTxt.borderSize = 1.25;
@@ -585,14 +615,14 @@ class PlayState extends MusicBeatState
 		updateScore(false);
 		uiGroup.add(scoreTxt);
 
-		botplayTxt = new FlxText(400, healthBar.y - 90, FlxG.width - 800, Language.getPhrase("Botplay").toUpperCase(), 32);
+		botplayTxt = new FlxText(400, barY - 90, FlxG.width - 800, Language.getPhrase("Botplay").toUpperCase(), 32);
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
 		botplayTxt.visible = cpuControlled;
 		uiGroup.add(botplayTxt);
 		if (ClientPrefs.data.downScroll)
-			botplayTxt.y = healthBar.y + 70;
+			botplayTxt.y = barY + 70;
 
 		uiGroup.cameras = [camHUD];
 		noteGroup.cameras = [camHUD];
@@ -697,6 +727,10 @@ class PlayState extends MusicBeatState
 
 		if (eventNotes.length < 1)
 			checkEventNote();
+
+		// There was no loading screen to unload the previous song, so drop whatever this one didn't reuse
+		if (isSeamlessSwitch)
+			CacheSystem.clearUnusedMemory();
 	}
 
 	function set_songSpeed(value:Float):Float
@@ -785,7 +819,7 @@ class PlayState extends MusicBeatState
 			case 0:
 				if (!boyfriendMap.exists(newCharacter))
 				{
-					var newBoyfriend:Character = new Character(0, 0, newCharacter, true);
+					var newBoyfriend:Character = Character3D.create(0, 0, newCharacter, true);
 					boyfriendMap.set(newCharacter, newBoyfriend);
 					boyfriendGroup.add(newBoyfriend);
 					startCharacterPos(newBoyfriend);
@@ -796,7 +830,7 @@ class PlayState extends MusicBeatState
 			case 1:
 				if (!dadMap.exists(newCharacter))
 				{
-					var newDad:Character = new Character(0, 0, newCharacter);
+					var newDad:Character = Character3D.create(0, 0, newCharacter);
 					dadMap.set(newCharacter, newDad);
 					dadGroup.add(newDad);
 					startCharacterPos(newDad, true);
@@ -807,7 +841,7 @@ class PlayState extends MusicBeatState
 			case 2:
 				if (gf != null && !gfMap.exists(newCharacter))
 				{
-					var newGf:Character = new Character(0, 0, newCharacter);
+					var newGf:Character = Character3D.create(0, 0, newCharacter);
 					newGf.scrollFactor.set(1, 1);
 					gfMap.set(newCharacter, newGf);
 					gfGroup.add(newGf);
@@ -1554,13 +1588,18 @@ class PlayState extends MusicBeatState
 					}
 				}
 
-				var swagNote:Note = new Note(spawnTime, noteColumn, oldNote);
+				var isGfNote:Bool = (section.gfSection && gottaHitNote == section.mustHitSection);
+				var skinOwner:Character = getNoteColorOwner(gottaHitNote, isGfNote || noteType == 'GF Sing');
+				var charSkin:String = skinOwner != null ? skinOwner.noteSkin : null;
+
+				var swagNote:Note = new Note(spawnTime, noteColumn, oldNote, false, false, null, charSkin);
 				var isAlt:Bool = section.altAnim && !gottaHitNote;
-				swagNote.gfNote = (section.gfSection && gottaHitNote == section.mustHitSection);
+				swagNote.gfNote = isGfNote;
 				swagNote.animSuffix = isAlt ? "-alt" : "";
 				swagNote.mustPress = gottaHitNote;
 				swagNote.sustainLength = holdLength;
 				swagNote.noteType = noteType;
+				applyNoteCharColors(swagNote);
 
 				swagNote.scrollFactor.set();
 				unspawnNotes.push(swagNote);
@@ -1573,11 +1612,12 @@ class PlayState extends MusicBeatState
 					{
 						oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 
-						var sustainNote:Note = new Note(spawnTime + (curStepCrochet * susNote), noteColumn, oldNote, true);
+						var sustainNote:Note = new Note(spawnTime + (curStepCrochet * susNote), noteColumn, oldNote, true, false, null, charSkin);
 						sustainNote.animSuffix = swagNote.animSuffix;
 						sustainNote.mustPress = swagNote.mustPress;
 						sustainNote.gfNote = swagNote.gfNote;
 						sustainNote.noteType = swagNote.noteType;
+						applyNoteCharColors(sustainNote);
 						sustainNote.scrollFactor.set();
 						sustainNote.parent = swagNote;
 						unspawnNotes.push(sustainNote);
@@ -1721,6 +1761,74 @@ class PlayState extends MusicBeatState
 
 	public var skipArrowStartTween:Bool = false; // for lua
 
+	/** The character whose note colors should be used, `null` to use the player's settings **/
+	function getNoteColorOwner(mustPress:Bool, gfNote:Bool = false):Character
+	{
+		switch (ClientPrefs.data.characterNoteColors)
+		{
+			case 'Disabled':
+				return null;
+			case 'Opponent Only':
+				if (mustPress)
+					return null;
+		}
+
+		if (gfNote && gf != null && (gf.noteColors != null || gf.disableNoteRGB || gf.noteSkin.length > 0))
+			return gf;
+		return mustPress ? boyfriend : dad;
+	}
+
+	function applyNoteCharColors(note:Note)
+	{
+		var char:Character = getNoteColorOwner(note.mustPress, note.gfNote);
+		if (char != null)
+		{
+			note.setCharacterColors(char.getNoteColors(note.noteData, note.animSuffix == '-alt'), char.usesRawNotes());
+			// Players who turned these off shouldn't see them
+			note.setCharacterTextures(char.noteSkin, ClientPrefs.data.splashSkin != 'None' ? char.splashSkin : null,
+				ClientPrefs.data.holdSkin != 'None' ? char.strumSkin : null, char.disableNoteRGB);
+		}
+		else
+		{
+			note.setCharacterColors(null);
+			note.setCharacterTextures(null, null, null);
+		}
+	}
+
+	function applyStrumCharSkin(strum:StrumNote, mustPress:Bool)
+	{
+		var char:Character = getNoteColorOwner(mustPress);
+		strum.setCharacterSkin(char != null ? char.noteSkin : null);
+	}
+
+	/** Pass the note being hit to match its colors (alt and GF notes can differ from the rest of the strumline) **/
+	function applyStrumCharColors(strum:StrumNote, mustPress:Bool, noteData:Int, ?note:Note)
+	{
+		var char:Character = getNoteColorOwner(mustPress, note != null && note.gfNote);
+		if (char != null)
+			strum.setCharacterColors(char.getNoteColors(noteData, note != null && note.animSuffix == '-alt'), char.usesRawNotes());
+		else
+			strum.setCharacterColors(null);
+	}
+
+	/** Recolors everything that's already loaded, for when a character gets swapped mid-song **/
+	public function reloadNoteCharColors()
+	{
+		for (note in unspawnNotes)
+			applyNoteCharColors(note);
+		notes.forEachAlive(applyNoteCharColors);
+		for (i => strum in playerStrums.members)
+		{
+			applyStrumCharSkin(strum, true);
+			applyStrumCharColors(strum, true, i);
+		}
+		for (i => strum in opponentStrums.members)
+		{
+			applyStrumCharSkin(strum, false);
+			applyStrumCharColors(strum, false, i);
+		}
+	}
+
 	private function generateStaticArrows(player:Int):Void
 	{
 		var strumLineX:Float = ClientPrefs.data.middleScroll ? STRUM_X_MIDDLESCROLL : STRUM_X;
@@ -1749,6 +1857,8 @@ class PlayState extends MusicBeatState
 
 		var babyArrow:StrumNote = new StrumNote(strumLineX, player==1 ? playerStrumLineY : strumLineY, i, player);
 		babyArrow.downScroll = ClientPrefs.data.downScroll;
+		applyStrumCharSkin(babyArrow, player == 1);
+		applyStrumCharColors(babyArrow, player == 1, i);
 		if (!isStoryMode && !skipArrowStartTween)
 		{
 			// babyArrow.y -= 10;
@@ -1921,6 +2031,12 @@ var allowDebugKeys:Bool = true;
 
 override public function update(elapsed:Float)
 {
+	if (waitingForNextSong)
+	{
+		updateNextSongWait(elapsed);
+		return;
+	}
+
 	if (!inCutscene && !paused && !freezeCamera)
 	{
 		FlxG.camera.followLerp = 0.04 * cameraSpeed * playbackRate;
@@ -1979,11 +2095,12 @@ override public function update(elapsed:Float)
 
 	updateIconsScale(elapsed);
 	updateIconsPosition();
+	updateIconsHealth();
 
 	if (startedCountdown && !paused)
 	{
 		Conductor.songPosition += elapsed * 1000 * playbackRate;
-		if (Conductor.songPosition >= Conductor.offset)
+		if (Conductor.songPosition >= Conductor.offset && !endingSong) // The music isn't playing anymore after that
 		{
 			Conductor.songPosition = FlxMath.lerp(FlxG.sound.music.time + Conductor.offset, Conductor.songPosition, Math.exp(-elapsed * 5));
 			var timeDiff:Float = Math.abs((FlxG.sound.music.time + Conductor.offset) - Conductor.songPosition);
@@ -2187,11 +2304,18 @@ function set_health(value:Float):Float // You can alter how icon animations work
 		healthBar.bounds.min, healthBar.bounds.max, 0, 100);
 	healthBar.percent = (newPercent != null ? newPercent : 0);
 
-	if(iconP1?.animation?.curAnim?.curFrame != null)
-		iconP1.animation.curAnim.curFrame = (healthBar.percent < 20) ? 1 : 0; // If health is under 20%, change player icon to frame 1 (losing icon), otherwise, frame 0 (normal)
-	if(iconP2?.animation?.curAnim?.curFrame != null)
-		iconP2.animation.curAnim.curFrame = (healthBar.percent > 80) ? 1 : 0; // If health is over 80%, change opponent icon to frame 1 (losing icon), otherwise, frame 0 (normal)
+	updateIconsHealth();
 	return health;
+}
+
+var iconsPercent:Float = -1;
+/** Normal, losing or winning icons. The bar can still be moving after the health changes. **/
+function updateIconsHealth()
+{
+	if (!iconsAnimations || healthBar == null || healthBar.percent == iconsPercent) return;
+	iconsPercent = healthBar.percent;
+	iconP1?.setHealth(iconsPercent);
+	iconP2?.setHealth(100 - iconsPercent);
 }
 
 function openPauseMenu()
@@ -2586,6 +2710,7 @@ public function triggerEvent(eventName:String, value1:String, value2:String, str
 					}
 			}
 			reloadHealthBarColors();
+			reloadNoteCharColors();
 
 		case 'Change Scroll Speed':
 			if (songSpeedType != "constant")
@@ -2762,6 +2887,61 @@ public function finishSong(?ignoreNoteOffset:Bool = false):Void
 
 public var transitioning = false;
 
+/** Shortest pause (in seconds) between two story mode songs. Slow loads make it longer. **/
+static inline var NEXT_SONG_MIN_WAIT:Float = 0.75;
+
+/** Set when switching straight from one song to the next, without a loading screen. **/
+static var seamlessSwitch:Bool = false;
+
+/** The song is over and the next one is loading. `SONG` already points to the NEXT song here! **/
+var waitingForNextSong:Bool = false;
+var nextSongWaitTime:Float = 0;
+var nextSongBeatTime:Float = 0;
+var nextSongBeat:Int = 0;
+
+/**
+ * Replaces the regular update once the song ended. Conductor stays still, so no steps, beats or
+ * scripts run against the next song's chart. Characters keep idling to the old tempo.
+ */
+function updateNextSongWait(elapsed:Float)
+{
+	FlxG.camera.followLerp = 0.04 * cameraSpeed;
+	super.update(elapsed);
+
+	// The next song starts at the default zooms, ease into them to avoid a jump
+	var zoomLerp:Float = Math.exp(-elapsed * 6);
+	FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom, FlxG.camera.zoom, zoomLerp);
+	camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, zoomLerp);
+	updateIconsScale(elapsed);
+	updateIconsPosition();
+
+	playerDance();
+	nextSongBeatTime += elapsed * 1000;
+	if (nextSongBeatTime >= Conductor.crochet)
+	{
+		nextSongBeatTime -= Conductor.crochet;
+		characterBopper(nextSongBeat++);
+	}
+
+	#if !js
+	nextSongWaitTime += elapsed;
+	if (nextSongWaitTime < NEXT_SONG_MIN_WAIT)
+		return;
+
+	// If preloading failed, PlayState can still load everything by itself
+	if (LoadingState.isNextSongReady() || (nextSongWaitTime > 10 && LoadingState.isNextSongStuck()))
+	{
+		waitingForNextSong = false;
+		LoadingState.finishNextSongPreload();
+		seamlessSwitch = true;
+		prevCamFollow = camFollow;
+		FlxTransitionableState.skipNextTransIn = true;
+		FlxTransitionableState.skipNextTransOut = true;
+		MusicBeatState.switchState(new PlayState());
+	}
+	#end
+}
+
 public function endSong()
 {
 	#if TOUCH_CONTROLS_ALLOWED
@@ -2885,16 +3065,28 @@ public function endSong()
 				trace('LOADING NEXT SONG');
 				trace(Paths.formatToSongPath(PlayState.storyPlaylist[0]) + difficulty);
 
-				FlxTransitionableState.skipNextTransIn = true;
-				FlxTransitionableState.skipNextTransOut = true;
-				prevCamFollow = camFollow;
-
 				Song.loadFromJson(PlayState.storyPlaylist[0] + difficulty, PlayState.storyPlaylist[0]);
 				FlxG.sound.music.stop();
+				vocals.pause();
+				opponentVocals.pause();
 
 				canResync = false;
-				LoadingState.prepareToSong();
-				LoadingState.loadAndSwitchState(new PlayState(), false);
+				#if !js
+				if (LoadingState.canPreloadNextSong())
+				{
+					// Stay on this stage until the next song is ready
+					waitingForNextSong = true;
+					LoadingState.preloadNextSong();
+				}
+				else
+				#end
+				{
+					FlxTransitionableState.skipNextTransIn = true;
+					FlxTransitionableState.skipNextTransOut = true;
+					prevCamFollow = camFollow;
+					LoadingState.prepareToSong();
+					LoadingState.loadAndSwitchState(new PlayState(), false);
+				}
 			}
 		}
 		else
@@ -3117,10 +3309,83 @@ private function cachePopUpScore()
 	}
 }
 
+	var notesHit:Int = 0;
+	var minNotesHit:Int = 10;
+	var resetTimer:FlxTimer;
+
+	function endCombo(miss:Bool = false) {
+		var uiPrefix:String = '';
+		var uiPostfix:String = '';
+		var antialias:Bool = ClientPrefs.data.antialiasing;
+		if (stageUI != "normal")
+		{
+			uiPrefix = '${stageUI}UI/';
+			if (PlayState.isPixelStage)
+				uiPostfix = '-pixel';
+			antialias = !isPixelStage;
+		}
+
+		var endComboTxt:FlxText = new FlxText(0, 0, 600, miss ? 'Combo Break:' : 'Note Combo:', 50);
+		endComboTxt.setFormat(Paths.font(isPixelStage ? "pixel-latin.ttf" : "vcr.ttf"), isPixelStage ? 40 : 50, miss ? FlxColor.RED : FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		endComboTxt.screenCenter();
+		endComboTxt.borderSize = 2;
+		endComboTxt.updateHitbox();
+		endComboTxt.camera = camHUD;
+		add(endComboTxt);
+
+		var seperatedHits:String = Std.string(notesHit);
+		var hitLoop:Int = 0;
+		for (i in 0...seperatedHits.length) {
+			var num:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.parseInt(seperatedHits.charAt(i)) + uiPostfix));
+			num.screenCenter();
+			num.x = endComboTxt.x  + (endComboTxt.width * 0.8) + (43 * hitLoop) + ClientPrefs.data.comboOffset[2];
+			num.y += 80 - ClientPrefs.data.comboOffset[3];
+			if (!PlayState.isPixelStage) num.setGraphicSize(Std.int(num.width * 0.5));
+			else num.setGraphicSize(Std.int(num.width * daPixelZoom));
+			num.updateHitbox();
+
+			num.acceleration.y = FlxG.random.int(200, 300) * playbackRate * playbackRate;
+			num.velocity.y -= FlxG.random.int(140, 160) * playbackRate;
+			num.velocity.x = FlxG.random.float(-5, 5) * playbackRate;
+			num.visible = !ClientPrefs.data.hideHud;
+			num.antialiasing = antialias;
+			if (miss) num.color = FlxColor.RED;
+			num.camera = camHUD;
+			add(num);
+
+			FlxTween.tween(num, {alpha: 0}, 0.2 / playbackRate, {
+				onComplete: function(tween:FlxTween) {num.destroy();},
+				startDelay: Conductor.crochet * 0.002 / playbackRate
+			});
+
+			hitLoop++;
+		}
+		FlxTween.tween(endComboTxt, {y: endComboTxt.y - (FlxG.random.int(50, 70) * playbackRate), alpha: 0}, 0.2 / playbackRate, {
+			onComplete: __ -> {
+				endComboTxt.kill();
+				endComboTxt.destroy();
+			},
+			startDelay: Conductor.crochet * 0.002 / playbackRate
+		});
+	}
+
+	function scoreTimerResetFunc() {
+		if (resetTimer != null) resetTimer.cancel();
+		resetTimer = new FlxTimer().start(1.5, _ -> {
+			if (notesHit >= minNotesHit) endCombo();
+			notesHit = 0;
+			// You can do more here but I am just making this basic for now.
+			// For example, you could have an image pop up that says 
+			// "Note Combo" before fading away when this timer finishes.
+		});
+	}
+
 private function popUpScore(note:Note = null):Void
 {
 	var noteDiff:Float = Math.abs(note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset);
 	vocals.volume = 1;
+	notesHit += 1;
+	scoreTimerResetFunc();
 
 	if (!ClientPrefs.data.comboStacking && comboGroup.members.length > 0)
 	{
@@ -3219,10 +3484,15 @@ private function popUpScore(note:Note = null):Void
 
 		var daLoop:Int = 0;
 		var xThing:Float = 0;
+		/*
 		if (showCombo)
 			comboGroup.add(comboSpr);
 
 		var separatedScore:String = Std.string(combo).lpad('0', 3);
+		*/
+		if (showCombo && notesHit >= minNotesHit)
+			comboGroup.add(comboSpr);
+		var separatedScore:String = Std.string(combo);
 		for (i in 0...separatedScore.length)
 		{
 			var numScore:FlxSprite = new FlxSprite().loadGraphic(Paths.image(uiPrefix + 'num' + Std.parseInt(separatedScore.charAt(i)) + uiPostfix));
@@ -3361,6 +3631,7 @@ private function keyPressed(key:Int)
 	var spr:StrumNote = playerStrums.members[key];
 	if (strumsBlocked[key] != true && spr != null && spr.animation.curAnim.name != 'confirm')
 	{
+		applyStrumCharColors(spr, true, key);
 		spr.playAnim('pressed');
 		spr.resetAnim = 0;
 	}
@@ -3544,6 +3815,10 @@ function noteMissCommon(direction:Int, note:Note = null)
 	if (note != null)
 		subtract = note.missHealth;
 
+	if(notesHit >= minNotesHit) endCombo(true);
+	notesHit = 0;
+	if (resetTimer != null) resetTimer.cancel();
+
 	// GUITAR HERO SUSTAIN CHECK LOL!!!!
 	if (note != null && guitarHeroSustains && note.parent == null)
 	{
@@ -3670,6 +3945,10 @@ function opponentNoteHit(note:Note):Void
 					animToPlay = holdAnim;
 				if (char.getAnimationName() == holdAnim || char.getAnimationName() == holdAnim + '-loop')
 					canPlay = false;
+				#if cpp
+				else if (Character3D.is3D(char) && cast(char, Character3D).holdAnim(animToPlay))
+					canPlay = false;
+				#end
 			}
 
 			if (canPlay)
@@ -3680,7 +3959,7 @@ function opponentNoteHit(note:Note):Void
 
 	if (opponentVocals.length <= 0)
 		vocals.volume = 1;
-	strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+	strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate, note);
 	note.hitByOpponent = true;
 
 	stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
@@ -3746,6 +4025,10 @@ public function goodNoteHit(note:Note):Void
 						animToPlay = holdAnim;
 					if (char.getAnimationName() == holdAnim || char.getAnimationName() == holdAnim + '-loop')
 						canPlay = false;
+					#if cpp
+					else if (Character3D.is3D(char) && cast(char, Character3D).holdAnim(animToPlay))
+						canPlay = false;
+					#end
 				}
 
 				if (canPlay)
@@ -3768,25 +4051,28 @@ public function goodNoteHit(note:Note):Void
 		{
 			var spr = playerStrums.members[note.noteData];
 			if (spr != null)
+			{
+				applyStrumCharColors(spr, true, note.noteData, note);
 				spr.playAnim('confirm', true);
+			}
 		}
 		else
-			strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+			strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate, note);
 		vocals.volume = 1;
 
 		if (!note.isSustainNote)
 		{
 			combo++;
 			maxCombo = FlxMath.maxInt(maxCombo, combo);
-			if (combo > 9999)
-				combo = 9999;
+			//if (combo > 9999) combo = 9999;
 			popUpScore(note);
 		}
 		else if (!guitarHeroSustains)
 		{ // ? Legacy scoring for sustains
 			songScore += 125;
+			scoreTimerResetFunc();
 			updateScoreText();
-		}
+		} else scoreTimerResetFunc();
 		var gainHealth:Bool = true; // prevent health gain, *if* sustains are treated as a singular note
 		if (guitarHeroSustains && note.isSustainNote)
 			gainHealth = false;
@@ -3907,6 +4193,8 @@ override function destroy()
 	FlxG.animationTimeScale = 1;
 
 	Note.globalRgbShaders = [];
+	Note.characterRgbShaders = [];
+	Note.clearCheckedTextures();
 	backend.NoteTypesConfig.clearNoteTypesData();
 
 	NoteSplash.configs.clear();
@@ -3918,6 +4206,9 @@ var lastStepHit:Int = -1;
 
 override function stepHit()
 {
+	if (waitingForNextSong)
+		return;
+
 	super.stepHit();
 
 	if (curStep == lastStepHit)
@@ -3990,6 +4281,9 @@ public function playerDance():Void
 
 override function sectionHit()
 {
+	if (waitingForNextSong)
+		return;
+
 	if (SONG.notes[curSection] != null)
 	{
 		if (generatedMusic && !endingSong && !isCameraOnForcedPos)
@@ -4238,7 +4532,7 @@ public function setOnHScript(variable:String, arg:Dynamic, exclusions:Array<Stri
 	#end
 }
 
-function strumPlayAnim(isDad:Bool, id:Int, time:Float)
+function strumPlayAnim(isDad:Bool, id:Int, time:Float, ?note:Note)
 {
 	var spr:StrumNote = null;
 	if (isDad)
@@ -4252,6 +4546,7 @@ function strumPlayAnim(isDad:Bool, id:Int, time:Float)
 
 	if (spr != null)
 	{
+		applyStrumCharColors(spr, !isDad, id, note);
 		spr.playAnim('confirm', true);
 		spr.resetAnim = time;
 	}

@@ -46,7 +46,9 @@ class Note extends FlxSprite
 		'Hey!',
 		'Hurt Note',
 		'GF Sing',
-		'No Animation'
+		'No Animation',
+		'Ghost Effect', // These two are on CustomEvents
+		'Ghost Effect Alt'
 	];
 
 	public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
@@ -85,6 +87,12 @@ class Note extends FlxSprite
 
 	public var rgbShader:RGBShaderReference;
 	public static var globalRgbShaders:Array<RGBPalette> = [];
+	/** Palettes of character note colors, shared by every note using the same colors **/
+	public static var characterRgbShaders:Map<String, RGBPalette> = [];
+	/** Replaces the player's own colors, `null` if unused **/
+	public var charColors(default, null):Array<FlxColor> = null;
+	/** RGB was turned off by the character singing this note **/
+	public var charDisabledRGB(default, null):Bool = false;
 	public var inEditor:Bool = false;
 
 	public var animSuffix:String = '';
@@ -173,8 +181,148 @@ class Note extends FlxSprite
 		return value;
 	}
 
+	public static function getCharacterPalette(colors:Array<FlxColor>):RGBPalette
+	{
+		var key:String = colors.join(',');
+		var palette:RGBPalette = characterRgbShaders.get(key);
+		if(palette == null)
+		{
+			palette = new RGBPalette();
+			palette.r = colors[0];
+			palette.g = colors[1];
+			palette.b = colors[2];
+			characterRgbShaders.set(key, palette);
+		}
+		return palette;
+	}
+
+	/** `false` if a note type or a script gave this note its own colors **/
+	function usesDefaultRGB():Bool
+	{
+		var arr:Array<FlxColor> = charColors;
+		if(arr == null) arr = PlayState.isPixelStage ? ClientPrefs.data.arrowRGBPixel[noteData] : ClientPrefs.data.arrowRGB[noteData];
+		return arr != null && rgbShader.r == arr[0] && rgbShader.g == arr[1] && rgbShader.b == arr[2];
+	}
+
+	/** Call this AFTER setting the note type. Notes with their own colors (like Hurt Notes) are left alone. **/
+	public function setCharacterColors(colors:Array<FlxColor>, disableRGB:Bool = false)
+	{
+		if(rgbShader == null || !usesDefaultRGB()) return;
+
+		if(charColors != colors)
+		{
+			charColors = colors;
+			setPalette(colors != null ? getCharacterPalette(colors) : initializeGlobalRGBShader(noteData));
+		}
+
+		if(disableRGB && rgbShader.enabled)
+		{
+			charDisabledRGB = true;
+			rgbShader.enabled = false;
+		}
+		else if(!disableRGB && charDisabledRGB)
+		{
+			charDisabledRGB = false;
+			rgbShader.enabled = true;
+		}
+	}
+
+	/** Texture used instead of the player's note skin, `null` if unused **/
+	public var charSkin(default, null):String = null;
+	public var charSplashSkin(default, null):String = null;
+	public var charCoverSkin(default, null):String = null;
+	/** The textures above already have their colors painted in **/
+	public var charRawTextures(default, null):Bool = false;
+
+	static var checkedTextures:Map<String, Bool> = [];
+	public static function clearCheckedTextures()
+	{
+		checkedTextures.clear();
+		_lastValidChecked = '';
+	}
+
+	/** Results are remembered, since this gets called for every note in a song **/
+	public static function textureExists(path:String, needsXml:Bool = true):Bool
+	{
+		if(path == null || path.length < 1) return false;
+
+		var key:String = '$path|$needsXml';
+		if(!checkedTextures.exists(key))
+			checkedTextures.set(key, Paths.fileExists('images/$path.png', IMAGE) && (!needsXml || Paths.fileExists('images/$path.xml', TEXT)));
+		return checkedTextures.get(key);
+	}
+
+	/** On pixel stages this looks for the pixel version of the texture **/
+	public static function noteSkinExists(skin:String):Bool
+	{
+		if(skin == null || skin.length < 1) return false;
+		if(PlayState.isPixelStage) return textureExists('pixelUI/$skin', false) && pixelHoldsPath(skin) != null;
+		return textureExists(skin);
+	}
+
+	/** "NOTE_assets-nova" can have its holds on "NOTE_assetsENDS-nova" or "NOTE_assets-novaENDS" **/
+	static function pixelHoldsPath(skin:String):String
+	{
+		var paths:Array<String> = ['pixelUI/${skin}ENDS'];
+		var dash:Int = skin.lastIndexOf('-');
+		if(dash > skin.lastIndexOf('/')) paths.unshift('pixelUI/' + skin.substr(0, dash) + 'ENDS' + skin.substr(dash));
+
+		for (path in paths)
+			if(textureExists(path, false)) return path;
+		return null;
+	}
+
+	public function setCharacterSkin(skin:String, forceReload:Bool = false)
+	{
+		if(!noteSkinExists(skin)) skin = null;
+		if(texture == null || texture.length > 0) return; // The note type has its own texture
+		if(charSkin == skin && !forceReload) return;
+
+		var lastHeight:Float = frameHeight;
+		charSkin = skin;
+		reloadNote();
+		if(isSustainNote && frameHeight > 0 && animation.curAnim != null && !animation.curAnim.name.endsWith('end'))
+		{
+			scale.y *= lastHeight / frameHeight; // Keeps the hold as long as it was
+			updateHitbox();
+		}
+	}
+
+	/** Call this AFTER setting the note type and the character colors **/
+	public function setCharacterTextures(skin:String, splashSkin:String, coverSkin:String, rawTextures:Bool = false)
+	{
+		if(rgbShader == null) return;
+		charRawTextures = rawTextures;
+
+		// Notes with their own colors (like Hurt Notes) need a texture that can be recolored
+		var hasOwnColors:Bool = !usesDefaultRGB();
+		setCharacterSkin((hasOwnColors && rawTextures) ? null : skin);
+		charCoverSkin = textureExists(coverSkin) ? coverSkin : null;
+
+		var songSplash:String = PlayState.SONG != null ? PlayState.SONG.splashSkin : null;
+		var splashChanged:Bool = (noteSplashData.texture != songSplash && noteSplashData.texture != charSplashSkin);
+		if(!hasOwnColors && !splashChanged)
+		{
+			charSplashSkin = textureExists(splashSkin) ? splashSkin : null;
+			noteSplashData.texture = charSplashSkin != null ? charSplashSkin : songSplash;
+		}
+	}
+
+	function setPalette(palette:RGBPalette)
+	{
+		var wasEnabled:Bool = rgbShader.enabled;
+		rgbShader = new RGBShaderReference(this, palette);
+		rgbShader.enabled = wasEnabled;
+	}
+
 	public function defaultRGB()
 	{
+		if(charColors != null)
+		{
+			setPalette(getCharacterPalette(charColors));
+			return;
+		}
+
 		var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[noteData];
 		if(PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[noteData];
 
@@ -220,7 +368,7 @@ class Note extends FlxSprite
 					hitCausesMiss = true;
 					hitsound = 'cancelMenu';
 					hitsoundChartEditor = false;
-				case 'Alt Animation':
+				case 'Alt Animation', 'Ghost Effect Alt':
 					animSuffix = '-alt';
 				case 'No Animation':
 					noAnimation = true;
@@ -235,7 +383,7 @@ class Note extends FlxSprite
 		return value;
 	}
 
-	public function new(strumTime:Float, noteData:Int, ?prevNote:Note, ?sustainNote:Bool = false, ?inEditor:Bool = false, ?createdFrom:Dynamic = null)
+	public function new(strumTime:Float, noteData:Int, ?prevNote:Note, ?sustainNote:Bool = false, ?inEditor:Bool = false, ?createdFrom:Dynamic = null, ?charSkin:String = null)
 	{
 		super();
 
@@ -264,6 +412,7 @@ class Note extends FlxSprite
 		{
 			rgbShader = new RGBShaderReference(this, initializeGlobalRGBShader(noteData));
 			if(PlayState.SONG != null && PlayState.SONG.disableNoteRGB) rgbShader.enabled = false;
+			if(noteSkinExists(charSkin)) this.charSkin = charSkin;
 			texture = '';
 
 			x += swagWidth * (noteData);
@@ -376,22 +525,27 @@ class Note extends FlxSprite
 			animName = animation.curAnim.name;
 		}
 
+		// Character textures don't use the player's note skin postfix
+		var useCharSkin:Bool = (texture.length < 1 && noteSkinExists(charSkin));
+		if(useCharSkin) skin = charSkin;
+
 		var skinPixel:String = skin;
 		var lastScaleY:Float = scale.y;
 		var skinPostfix:String = getNoteSkinPostfix();
 		var customSkin:String = skin + skinPostfix;
 		var path:String = PlayState.isPixelStage ? 'pixelUI/' : '';
 		
-		if(customSkin == _lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png', IMAGE))
+		if(useCharSkin) skinPostfix = '';
+		else if(path + customSkin == _lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png', IMAGE))
 		{
 			skin = customSkin;
-			_lastValidChecked = customSkin;
+			_lastValidChecked = path + customSkin;
 		}
 		else skinPostfix = '';
 
 		if(PlayState.isPixelStage) {
 			if(isSustainNote) {
-				var graphic = Paths.image('pixelUI/' + skinPixel + 'ENDS' + skinPostfix);
+				var graphic = Paths.image(useCharSkin ? pixelHoldsPath(charSkin) : 'pixelUI/' + skinPixel + 'ENDS' + skinPostfix);
 				loadGraphic(graphic, true, Math.floor(graphic.width / 4), Math.floor(graphic.height / 2));
 				originalHeight = graphic.height / 2;
 			} else {
@@ -399,6 +553,7 @@ class Note extends FlxSprite
 				loadGraphic(graphic, true, Math.floor(graphic.width / 4), Math.floor(graphic.height / 5));
 			}
 			setGraphicSize(Std.int(width * PlayState.daPixelZoom));
+			_loadedSkin = null; // These frames can't be reused by regular notes
 			loadPixelNoteAnims();
 			antialiasing = false;
 

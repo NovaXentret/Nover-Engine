@@ -1,0 +1,228 @@
+{
+	"noteColors": {
+		"right": [-4144960, -1, -10461088],
+		"up": [-4194304, -1, -12184813],
+		"down": [-4144960, -1, -10461088],
+		"left": [-4194304, -1, -12184813]
+	},
+	"hasAltColors": true,
+	"altNoteColors": {
+		"right": [-1, -1, -5197648],
+		"up": [-9437184, -1, -13495533],
+		"down": [-1, -1, -5197648],
+		"left": [-9437184, -1, -13495533]
+	},
+	"animations": [
+		{
+			"loop": false,
+			"offsets": [30, 30],
+			"anim": "idle",
+			"fps": 24,
+			"name": "idle",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [57, 24],
+			"anim": "singLEFT",
+			"fps": 24,
+			"name": "left0",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [178, 41],
+			"anim": "singUP",
+			"fps": 24,
+			"name": "up0",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [23, -42],
+			"anim": "singDOWN",
+			"fps": 24,
+			"name": "down0",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [121, 29],
+			"anim": "singRIGHT",
+			"fps": 24,
+			"name": "right0",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [62, 33],
+			"anim": "singLEFTmiss",
+			"fps": 24,
+			"name": "leftmiss",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [33, -59],
+			"anim": "singDOWNmiss",
+			"fps": 24,
+			"name": "downmiss",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [173, 68],
+			"anim": "singUPmiss",
+			"fps": 24,
+			"name": "upmiss",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [99, 36],
+			"anim": "singRIGHTmiss",
+			"fps": 24,
+			"name": "rightmiss",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [77, 34],
+			"anim": "singLEFT-alt",
+			"fps": 24,
+			"name": "leftalt",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [179, 200],
+			"anim": "singUP-alt",
+			"fps": 24,
+			"name": "upalt",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [67, -94],
+			"anim": "singDOWN-alt",
+			"fps": 24,
+			"name": "downalt",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [100, 32],
+			"anim": "singRIGHT-alt",
+			"fps": 24,
+			"name": "rightalt",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [62, 33],
+			"anim": "singLEFTmiss-alt",
+			"fps": 24,
+			"name": "leftmiss",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [33, -59],
+			"anim": "singDOWNmiss-alt",
+			"fps": 24,
+			"name": "downmiss",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [173, 68],
+			"anim": "singUPmiss-alt",
+			"fps": 24,
+			"name": "upmiss",
+			"indices": []
+		},
+		{
+			"loop": false,
+			"offsets": [99, 36],
+			"anim": "singRIGHTmiss-alt",
+			"fps": 24,
+			"name": "rightmiss",
+			"indices": []
+		},
+		{
+			"offsets": [179, 200],
+			"loop": true,
+			"fps": 24,
+			"anim": "singUP-alt-loop",
+			"indices": [6, 7],
+			"name": "upalt"
+		},
+		{
+			"loop": true,
+			"offsets": [57, 24],
+			"anim": "singLEFT-loop",
+			"fps": 24,
+			"name": "left0",
+			"indices": [4, 5]
+		},
+		{
+			"loop": true,
+			"offsets": [178, 41],
+			"anim": "singUP-loop",
+			"fps": 24,
+			"name": "up0",
+			"indices": [4, 5]
+		},
+		{
+			"loop": true,
+			"offsets": [23, -42],
+			"anim": "singDOWN-loop",
+			"fps": 24,
+			"name": "down0",
+			"indices": [4, 5]
+		},
+		{
+			"loop": true,
+			"offsets": [121, 29],
+			"anim": "singRIGHT-loop",
+			"fps": 24,
+			"name": "right0",
+			"indices": [4, 5]
+		},
+		{
+			"loop": true,
+			"offsets": [77, 34],
+			"anim": "singLEFT-alt-loop",
+			"fps": 24,
+			"name": "leftalt",
+			"indices": [4, 5]
+		},
+		{
+			"loop": true,
+			"offsets": [67, -94],
+			"anim": "singDOWN-alt-loop",
+			"fps": 24,
+			"name": "downalt",
+			"indices": [4, 5]
+		},
+		{
+			"loop": true,
+			"offsets": [100, 32],
+			"anim": "singRIGHT-alt-loop",
+			"fps": 24,
+			"name": "rightalt",
+			"indices": [4, 5]
+		}
+	],
+	"vocals_file": "",
+	"no_antialiasing": false,
+	"image": "characters/torch",
+	"position": [40, 60],
+	"healthicon": "torch",
+	"flip_x": true,
+	"healthbar_colors": [155, 0, 0],
+	"camera_position": [200, -90],
+	"sing_duration": 4,
+	"scale": 0.9,
+	"_editor_isPlayer": true
+}

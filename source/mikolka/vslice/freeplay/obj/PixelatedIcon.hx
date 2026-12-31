@@ -48,9 +48,11 @@ class PixelatedIcon extends FlxFilteredSprite
           trace('[WARN] Character ${char} has no freeplay icon.');
           image = Paths.image("icons/icon-face");
         }
-        this.loadGraphic(image,true,Math.floor(image.width / 2), Math.floor(image.height));
+        // Same as HealthIcon: normal, losing and (some of them) winning
+        var icons:Int = Std.int(Math.max(1, Math.round(image.width / image.height)));
+        this.loadGraphic(image,true,Math.floor(image.width / icons), Math.floor(image.height));
         animation.add("idle",[0],ICON_FRAMERATE,false);
-        animation.add("confirm",[1],ICON_FRAMERATE,false);
+        animation.add("confirm",[Std.int(Math.min(icons - 1, 2))],ICON_FRAMERATE,false);
         this.scale.x = this.scale.y = 0.58;
         this.updateHitbox();
         this.origin.x = 100;

@@ -399,6 +399,53 @@ class LoadingState extends MusicBeatState
 		return (loaded >= loadMax && initialThreadCompleted);
 	}
 
+	/**
+	 * Whether the next song can be preloaded while the current one is still on screen.
+	 * Cached images aren't keyed by their asset folder, so a folder change needs the full cache purge
+	 * done by the regular loading screen.
+	 */
+	public static function canPreloadNextSong():Bool
+	{
+		#if STRICT_LOADING_SCREEN
+		// This option exists to unload the old song BEFORE loading the new one
+		if (ClientPrefs.data.strictLoadingScreen)
+			return false;
+		#end
+
+		var nextDir:String = StageData.forceNextDirectory;
+		if (nextDir == null || nextDir.length < 1)
+			nextDir = 'shared';
+		var curDir:String = Paths.currentLevel;
+		if (curDir == null || curDir.length < 1)
+			curDir = 'shared';
+		return nextDir.toLowerCase() == curDir.toLowerCase();
+	}
+
+	/**
+	 * Starts preloading `PlayState.SONG` in the background, without leaving the current state.
+	 * Poll `isNextSongReady` every frame, then call `finishNextSongPreload` before switching states.
+	 */
+	public static function preloadNextSong()
+	{
+		// Everything the next song doesn't request again gets purged at the end of PlayState.create
+		CacheSystem.localTrackedAssets = [];
+		loadNextDirectory();
+		prepareToSong();
+	}
+
+	public static function isNextSongReady():Bool
+	{
+		// Only collect the bitmaps once every worker is done with them
+		return initialThreadCompleted && loaded >= loadMax && checkLoaded();
+	}
+
+	/** `true` if preloading died before any asset got queued. **/
+	public static function isNextSongStuck():Bool
+		return !initialThreadCompleted;
+
+	public static function finishNextSongPreload()
+		_loaded();
+
 	public static function loadNextDirectory()
 	{
 		var directory:String = 'shared';
@@ -809,7 +856,7 @@ class LoadingState extends MusicBeatState
 			var character:Dynamic = Json.parse(NativeFileSystem.getContent(path));
 
 			var isAnimateAtlas:Bool = false;
-			var img:String = character.image;
+			var img:String = character.image != null ? character.image : '';
 			img = img.trim();
 			#if flxanimate
 			var animToFind:String = Paths.getPath('images/$img/Animation.json', TEXT);
@@ -817,7 +864,8 @@ class LoadingState extends MusicBeatState
 				isAnimateAtlas = true;
 			#end
 
-			if (!isAnimateAtlas)
+			if (character.model3D != null) {} // 3D models get loaded by the character
+			else if (!isAnimateAtlas)
 			{
 				var split:Array<String> = img.split(',');
 				for (file in split)
@@ -843,6 +891,15 @@ class LoadingState extends MusicBeatState
 				}
 			}
 			#end
+
+			// Files that don't exist get removed from the list later
+			if (ClientPrefs.data.characterNoteColors != 'Disabled')
+				for (texture in [character.noteSkin, character.strumSkin, character.splashSkin])
+				{
+					var path:String = Character.cleanTexturePath(texture);
+					if (path.length > 0 && !imagesToPrepare.contains(path))
+						imagesToPrepare.push(path);
+				}
 
 			if (prefixVocals != null && character.vocals_file != null && character.vocals_file.length > 0)
 			{
@@ -920,6 +977,13 @@ class LoadingState extends MusicBeatState
 				}
 				else
 					trace('no such image $key exists');
+			}
+			else
+			{
+				// Already cached, mark it as used so it doesn't get purged
+				mutex.acquire();
+				CacheSystem.localTrackedAssets.push(requestKey);
+				mutex.release();
 			}
 
 			return CacheSystem.currentTrackedAssets.get(requestKey).bitmap;

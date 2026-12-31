@@ -24,6 +24,7 @@ class Bar extends FlxSpriteGroup
 		
 		this.valueFunction = valueFunction;
 		setBounds(boundX, boundY);
+		if (image == '') return; // Bars like ImageBar have their own images
 		
 		bg = new FlxSprite().loadGraphic(Paths.image(image));
 		bg.antialiasing = ClientPrefs.data.antialiasing;

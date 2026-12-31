@@ -21,6 +21,12 @@ typedef StageFile = {
 	var camera_girlfriend:Array<Float>;
 	var camera_speed:Null<Float>;
 
+	/** Only moves the hair, tails, etc. of 3D characters: {"x": 1, "y": 0, "flutter": 1} **/
+	@:optional var wind:backend.model3d.Wind.WindData;
+
+	/** Makes it a 3D stage **/
+	@:optional var model3D:backend.model3d.Stage3DData;
+
 	@:optional var preload:Dynamic;
 	@:optional var objects:Array<Dynamic>;
 	@:optional var _editorMeta:Dynamic;
@@ -84,6 +90,9 @@ class StageData {
 		}
 		return dummy();
 	}
+
+	public static function is3D(stage:String):Bool
+		return stage != null && stage.length > 0 && getStageFile(stage)?.model3D != null;
 
 	public static function vanillaSongStage(songName):String
 	{

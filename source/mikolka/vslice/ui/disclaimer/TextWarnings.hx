@@ -9,9 +9,9 @@ class OutdatedState extends WarningState
 		final bro:String = #if mobile 'kiddo' #else 'bro' #end;
 		final escape:String = (controls.mobileC) ? 'B' : 'ESCAPE';
 
-		var guh = "Sup "+bro+", looks like you're running an   \n
-		outdated version of P-Slice Engine (" + MainMenuState.pSliceVersion + "),\n
-		please update to " + newVersion + "!\n
+		var guh = "Sup "+bro+", there's a new version of P-Slice, \n
+		which Nover Engine is based on!\n
+		(" + MainMenuState.pSliceVersion + " -> " + newVersion + ")\n
 		Press "+escape+" to proceed anyway.\n
 		\n
 		Thank you for using the Engine!";

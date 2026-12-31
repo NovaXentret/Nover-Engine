@@ -1,0 +1,53 @@
+{
+	"directory": "",
+	"defaultZoom": 0.78,
+	"stageUI": "",
+	"model3D": {
+		"file": "week1stage/week1stage.fbx",
+		"scale": 70,
+		"position": [
+			680,
+			850
+		],
+		"floor": 2.7,
+		"depth": 4,
+		"gf_depth": -5,
+		"distance": 22,
+		"camera_height": 2,
+		"ambient": 1.0,
+		"light": 0.0,
+		"brightness": 1.15,
+		"shadows": 0.45
+	},
+	"boyfriend": [
+		770,
+		100
+	],
+	"girlfriend": [
+		330,
+		220
+	],
+	"opponent": [
+		100,
+		100
+	],
+	"hide_girlfriend": false,
+	"camera_boyfriend": [
+		-50,
+		30
+	],
+	"camera_opponent": [
+		50,
+		30
+	],
+	"camera_girlfriend": [
+		0,
+		0
+	],
+	"camera_speed": 1,
+	"_editorMeta": {
+		"dad": "dad",
+		"boyfriend": "bf",
+		"gf": "gf"
+	}
+}

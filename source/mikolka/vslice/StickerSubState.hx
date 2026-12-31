@@ -29,6 +29,16 @@ class StickerSubState extends MusicBeatSubstate
 {
   public static var STICKER_SET = "stickers-set-1";
   public static var STICKER_PACK = "all";
+
+  /**
+   * This set has a small chance of showing up instead of any other one.
+   */
+  public static var RANDOM_SET = "stickers-set-nova";
+  /**
+   * From 0 to 100. 0 disables it.
+   */
+  public static var RANDOM_CHANCE:Float = 15;
+
   public var grpStickers:FlxTypedGroup<StickerSprite>;
 
   // yes... a damn OpenFL sprite!!!
@@ -167,6 +177,12 @@ class StickerSubState extends MusicBeatSubstate
     trace("Current mod: "+ModsHelper.getActiveMod());
     var stickers:StickerInfo = null;
 
+    if (FlxG.random.bool(RANDOM_CHANCE) && Paths.fileExists('images/transitionSwag/$RANDOM_SET/stickers.json', TEXT))
+    {
+      STICKER_SET = RANDOM_SET;
+      STICKER_PACK = "all";
+    }
+
     // var globalMods = Mods.getGlobalMods().map(s -> "mods/"+s);
     // globalMods.pushUnique("mods/"+Mods.currentModDirectory);
     // globalMods.push("assets/shared"); // base stickers
@@ -224,7 +240,7 @@ class StickerSubState extends MusicBeatSubstate
 
         // get a random sticker 
         var sticker:String = FlxG.random.getObject(stickerSetCollection);
-        sticky = new StickerSprite(0, 0, STICKER_SET, sticker);
+        sticky = new StickerSprite(0, 0, STICKER_SET, sticker, stickers.animated.get(sticker));
       }
       else {
         sticky = new StickerSprite(0, 0, null, "justBf");
@@ -383,17 +399,28 @@ class StickerSprite extends FlxSprite
 {
   public var timing:Float = 0;
   var stickerPath:String;
+  /**
+   * Speed of the animation, or `null` if it's just an image.
+   */
+  var fps:Null<Float>;
   public function loadSticker() {
-    loadGraphic(Paths.image(stickerPath));
+    if (fps != null)
+    {
+      frames = Paths.getSparrowAtlas(stickerPath);
+      animation.addByPrefix('sticker', 'sticker', fps, true);
+      animation.play('sticker', true, false, -1); // Starts on a random frame
+    }
+    else loadGraphic(Paths.image(stickerPath));
     updateHitbox();
     scrollFactor.set();
   }
 
-  public function new(x:Float, y:Float, stickerSet:String, stickerName:String):Void
+  public function new(x:Float, y:Float, stickerSet:String, stickerName:String, ?fps:Float):Void
   {
     super(x, y);
     stickerPath = stickerSet == null ? stickerName : 'transitionSwag/$stickerSet/$stickerName';
     antialiasing = VsliceOptions.ANTIALIASING;
+    this.fps = fps;
     loadSticker();
     
   }
@@ -406,6 +433,10 @@ class StickerInfo
   public var modDir:String;
   public var stickers:Map<String, Array<String>>;
   public var stickerPacks:Map<String, Array<String>>;
+  /**
+   * Stickers that have an XML with frames called "sticker0000", "sticker0001"... and how many are shown per second.
+   */
+  public var animated:Map<String, Float> = [];
 
   public function new(stickerSet:String):Void
   {
@@ -427,6 +458,10 @@ class StickerInfo
 
       stickerPacks.set(field, cast stickerStuff);
     }
+
+    if (json.animated != null)
+      for (field in Reflect.fields(json.animated))
+        animated.set(field, Reflect.field(json.animated, field));
 
     // creates a similar for loop as before but for the stickers
     stickers = new Map<String, Array<String>>();

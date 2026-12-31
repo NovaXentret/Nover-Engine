@@ -26,6 +26,37 @@ typedef CharacterFile = {
 	var healthbar_colors:Array<Int>;
 	var vocals_file:String;
 	@:optional var _editor_isPlayer:Null<Bool>;
+
+	@:optional var noteColors:NoteColors;
+	@:optional var altNoteColors:NoteColors;
+	@:optional var hasAltColors:Null<Bool>;
+	@:optional var disableNoteRGB:Null<Bool>;
+
+	// Texture paths, relative to "images/"
+	@:optional var noteSkin:String;
+	@:optional var strumSkin:String; // Strum Covers (Hold Splashes)
+	@:optional var splashSkin:String;
+	// Setting these to false ignores the texture, leaving them out doesn't
+	@:optional var useNoteSkin:Null<Bool>;
+	@:optional var useStrumSkin:Null<Bool>;
+	@:optional var useSplashSkin:Null<Bool>;
+
+	// Used by the "Char Based" health bar. Only the first one is needed, check novasthings.objects.ImageBar
+	@:optional var healthBar:String;
+	@:optional var healthBarLibrary:String;
+	@:optional var healthBarOverlay:String;
+	@:optional var animatedHealthBar:Null<Bool>;
+	@:optional var healthBarAnimation:String;
+	@:optional var animatedHealthBarOverlay:Null<Bool>;
+	@:optional var healthBarOverlayAnimation:String;
+}
+
+/** Each direction holds [inner, middle, outer] colors **/
+typedef NoteColors = {
+	var left:Array<FlxColor>;
+	var down:Array<FlxColor>;
+	var up:Array<FlxColor>;
+	var right:Array<FlxColor>;
 }
 
 typedef AnimArray = {
@@ -71,6 +102,21 @@ class Character extends FlxSprite
 	public var missingText:FlxText;
 	public var hasMissAnimations:Bool = false;
 	public var vocalsFile:String = '';
+
+	/** `null` means that this character uses the colors from the player's settings **/
+	/** The health bar fields of the JSON, only the ones that it has **/
+	public var healthBarData:Dynamic = null;
+
+	public var noteColors:NoteColors = null;
+	/** Used by "-alt" notes, if `hasAltColors` is on **/
+	public var altNoteColors:NoteColors = null;
+	public var hasAltColors:Bool = false;
+	public var disableNoteRGB:Bool = false;
+
+	/** Textures relative to "images/", empty means that the player's own are used **/
+	public var noteSkin:String = '';
+	public var strumSkin:String = '';
+	public var splashSkin:String = '';
 
 	//Used on Character Editor
 	public var imageFile:String = '';
@@ -127,12 +173,13 @@ class Character extends FlxSprite
 		dance();
 	}
 
-	public function loadCharacterFile(json:Dynamic)
+	/** Loads the spritesheet or atlas, without its animations **/
+	function loadCharacterImage(image:String)
 	{
 		isAnimateAtlas = false;
 
 		#if flxanimate
-		var animToFind:String = Paths.getPath('images/' + json.image + '/Animation.json', TEXT);
+		var animToFind:String = Paths.getPath('images/' + image + '/Animation.json', TEXT);
 		if (NativeFileSystem.exists(animToFind))
 			isAnimateAtlas = true;
 		#end
@@ -142,7 +189,7 @@ class Character extends FlxSprite
 
 		if(!isAnimateAtlas)
 		{
-			frames = Paths.getMultiAtlas(json.image.split(','));
+			frames = Paths.getMultiAtlas(image.split(','));
 		}
 		#if flxanimate
 		else
@@ -151,15 +198,20 @@ class Character extends FlxSprite
 			atlas.showPivot = false;
 			try
 			{
-				Paths.loadAnimateAtlas(atlas, json.image);
+				Paths.loadAnimateAtlas(atlas, image);
 			}
 			catch(e:haxe.Exception)
 			{
-				FlxG.log.warn('Could not load atlas ${json.image}: $e');
+				FlxG.log.warn('Could not load atlas ${image}: $e');
 				trace(e.stack);
 			}
 		}
 		#end
+	}
+
+	public function loadCharacterFile(json:Dynamic)
+	{
+		loadCharacterImage(json.image);
 
 		imageFile = json.image;
 		jsonScale = json.scale;
@@ -181,6 +233,21 @@ class Character extends FlxSprite
 		originalFlipX = (json.flip_x == true);
 		editorIsPlayer = json._editor_isPlayer;
 
+		healthBarData = {};
+		for (field in ['healthBar', 'healthBarLibrary', 'healthBarOverlay', 'animatedHealthBar', 'healthBarAnimation', 'animatedHealthBarOverlay', 'healthBarOverlayAnimation'])
+			if (Reflect.field(json, field) != null) Reflect.setField(healthBarData, field, Reflect.field(json, field));
+
+		// note colors
+		noteColors = parseNoteColors(json.noteColors);
+		altNoteColors = parseNoteColors(json.altNoteColors);
+		hasAltColors = (json.hasAltColors == true);
+		disableNoteRGB = (json.disableNoteRGB == true);
+
+		// note textures
+		noteSkin = (json.useNoteSkin != false) ? cleanTexturePath(json.noteSkin) : '';
+		strumSkin = (json.useStrumSkin != false) ? cleanTexturePath(json.strumSkin) : '';
+		splashSkin = (json.useSplashSkin != false) ? cleanTexturePath(json.splashSkin) : '';
+
 		// antialiasing
 		noAntialiasing = (json.no_antialiasing == true);
 		antialiasing = ClientPrefs.data.antialiasing ? !noAntialiasing : false;
@@ -195,24 +262,7 @@ class Character extends FlxSprite
 				var animLoop:Bool = !!anim.loop; //Bruh
 				var animIndices:Array<Int> = anim.indices;
 
-				if(!isAnimateAtlas)
-				{
-					if(animIndices != null && animIndices.length > 0)
-						animation.addByIndices(animAnim, animName, animIndices, "", animFps, animLoop);
-					else
-						animation.addByPrefix(animAnim, animName, animFps, animLoop);
-				}
-				#if flxanimate
-				else
-				{
-					if(animIndices != null && animIndices.length > 0)
-						atlas.anim.addBySymbolIndices(animAnim, animName, animIndices, animFps, animLoop);
-					else if (atlas.anim.symbolDictionary.exists(animName)) //? Allow us to use labels please
-						atlas.anim.addBySymbol(animAnim, animName, animFps, animLoop);
-					else //? Allow us to use labels please
-						atlas.anim.addByFrameLabel(animAnim, animName, animFps, animLoop);
-				}
-				#end
+				addCharacterAnimation(animAnim, animName, animFps, animLoop, animIndices);
 
 				if(anim.offsets != null && anim.offsets.length > 1) addOffset(anim.anim, anim.offsets[0], anim.offsets[1]);
 				else addOffset(anim.anim, 0, 0);
@@ -222,6 +272,90 @@ class Character extends FlxSprite
 		if(isAnimateAtlas) copyAtlasValues();
 		#end
 		//trace('Loaded file to character ' + curCharacter);
+	}
+
+	public function addCharacterAnimation(name:String, source:String, fps:Float, loop:Bool, indices:Array<Int>)
+	{
+		if(!isAnimateAtlas)
+		{
+			if(indices != null && indices.length > 0)
+				animation.addByIndices(name, source, indices, "", fps, loop);
+			else
+				animation.addByPrefix(name, source, fps, loop);
+		}
+		#if flxanimate
+		else
+		{
+			if(indices != null && indices.length > 0)
+				atlas.anim.addBySymbolIndices(name, source, indices, fps, loop);
+			else if (atlas.anim.symbolDictionary.exists(source)) //? Allow us to use labels please
+				atlas.anim.addBySymbol(name, source, fps, loop);
+			else //? Allow us to use labels please
+				atlas.anim.addByFrameLabel(name, source, fps, loop);
+		}
+		#end
+	}
+
+	/** Turns things like "images\\folder\\file.png" into "folder/file" **/
+	public static function cleanTexturePath(path:String):String
+	{
+		if(path == null) return '';
+
+		path = path.trim().replace('\\', '/');
+		if(path.toLowerCase().endsWith('.png') || path.toLowerCase().endsWith('.xml')) path = path.substr(0, path.length - 4);
+		// Pixel notes are looked up automatically
+		for (prefix in ['images/', 'pixelUI/'])
+			if(path.startsWith(prefix)) path = path.substr(prefix.length);
+		return path;
+	}
+
+	/**
+	 * If true, the notes should be drawn exactly like they are on their texture.
+	 * When the texture has no version for this stage the player's notes are used instead, and those need their colors.
+	 */
+	public function usesRawNotes():Bool
+		return disableNoteRGB && (noteSkin.length < 1 || Note.noteSkinExists(noteSkin));
+
+	/** The colors as they come with the engine, not the ones picked by the player **/
+	public static function defaultNoteColors(pixel:Bool = false):NoteColors
+	{
+		var arr:Array<Array<FlxColor>> = pixel ? ClientPrefs.defaultData.arrowRGBPixel : ClientPrefs.defaultData.arrowRGB;
+		return {left: arr[0].copy(), down: arr[1].copy(), up: arr[2].copy(), right: arr[3].copy()};
+	}
+
+	public static function directionColors(colors:NoteColors, noteData:Int):Array<FlxColor>
+	{
+		if(colors == null) return null;
+		return switch(noteData % 4)
+		{
+			case 0: colors.left;
+			case 1: colors.down;
+			case 2: colors.up;
+			default: colors.right;
+		}
+	}
+
+	static function parseNoteColors(raw:Dynamic):NoteColors
+	{
+		if(raw == null) return null;
+
+		var colors:NoteColors = defaultNoteColors();
+		for (i => name in ['left', 'down', 'up', 'right'])
+		{
+			var values:Array<Dynamic> = Reflect.field(raw, name);
+			if(values == null || values.length < 3) continue;
+
+			var target:Array<FlxColor> = directionColors(colors, i);
+			for (j in 0...3) target[j] = Std.int(values[j]);
+		}
+		return colors;
+	}
+
+	/** Returns `null` if this character has no custom colors **/
+	public function getNoteColors(noteData:Int, isAlt:Bool = false):Array<FlxColor>
+	{
+		var useAlt:Bool = (isAlt && hasAltColors && altNoteColors != null);
+		return directionColors(useAlt ? altNoteColors : noteColors, noteData);
 	}
 
 	override function update(elapsed:Float)
@@ -427,6 +561,15 @@ class Character extends FlxSprite
 	#if flxanimate
 	public var atlas:FlxAnimate;
 	public override function draw()
+	{
+		#if cpp
+		ModelStage.drawSlanted(this, drawCharacter);
+		#else
+		drawCharacter();
+		#end
+	}
+
+	function drawCharacter()
 	{
 		var lastAlpha:Float = alpha;
 		var lastColor:FlxColor = color;

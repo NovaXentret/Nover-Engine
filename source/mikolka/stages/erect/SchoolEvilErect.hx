@@ -4,6 +4,7 @@ import shaders.DropShadowShader;
 import shaders.WiggleEffectRuntime;
 import mikolka.stages.cutscenes.SchoolDoof;
 import flixel.addons.effects.FlxTrail;
+import novasthings.objects.effects.EvilSchoolEffect;
 import mikolka.compatibility.VsliceOptions;
 #if !LEGACY_PSYCH
 import substates.GameOverSubstate;
@@ -20,6 +21,8 @@ class SchoolEvilErect extends BaseStage
 	var wiggleSchool:WiggleEffectRuntime = null;
 	var wiggleStreet:WiggleEffectRuntime = null;
 	var wiggleSpike:WiggleEffectRuntime = null;
+
+	var screen:EvilSchoolEffect;
 
 	override function create()
 	{
@@ -75,7 +78,6 @@ class SchoolEvilErect extends BaseStage
 
 	override function createPost()
 	{
-		var trail:FlxTrail = new FlxTrail(dad, null, 4, 24, 0.3, 0.069);
 		if (VsliceOptions.SHADERS)
 		{
 			wiggleBack = new WiggleEffectRuntime(2 * 0.8, 4 * 0.4, 0.011, WiggleEffectType.DREAMY);
@@ -86,8 +88,14 @@ class SchoolEvilErect extends BaseStage
 			school.shader = wiggleSchool;
 			spike.shader = wiggleSpike;
 			street.shader = wiggleStreet;
+			screen = new EvilSchoolEffect(camGame, [camHUD, camOther]);
+			add(screen);
 		}
-		addBehindDad(trail);
+		#if cpp
+		if (objects.Character3D.is3D(dad)) addBehindDad(new novasthings.objects.effects.ModelTrail(cast dad));
+		else
+		#end
+		addBehindDad(new FlxTrail(dad, null, 4, 24, 0.3, 0.069));
 		if (VsliceOptions.SHADERS)
 			{
 				applyShader(boyfriend, boyfriend.curCharacter);
@@ -119,6 +127,7 @@ class SchoolEvilErect extends BaseStage
 					bgGhouls.dance(true);
 					bgGhouls.visible = true;
 				}
+				screen?.burst(0.8, 1.5);
 		}
 	}
 

@@ -12,6 +12,7 @@
 	"camera_opponent": [0, 0],
 	"camera_girlfriend": [0, 0],
 	"camera_speed": 1,
+	"wind": {"x": 1, "y": 0.15, "flutter": 1},
 
 	"preload": {
 		"images/limo/erect/limoSunset": 3,

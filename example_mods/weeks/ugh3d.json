@@ -1,0 +1,44 @@
+{
+	"songs": [
+		[
+			"Ugh 3D",
+			"ignis",
+			[
+				246,
+				182,
+				4
+			]
+		],
+		[
+			"Eggnog 3D",
+			"ignis-nova",
+			[
+				214,
+				73,
+				10
+			]
+		],
+		[
+			"Blazin 3D",
+			"ignis",
+			[
+				122,
+				28,
+				172
+			]
+		]
+	],
+	"hideFreeplay": false,
+	"weekBackground": "stage",
+	"weekCharacters": [
+		"dad",
+		"bf",
+		"gf"
+	],
+	"storyName": "3D stage test",
+	"difficulties": "Easy,Normal,Hard,Erect,Nightmare",
+	"weekName": "3D Stage",
+	"hideStoryMode": true,
+	"weekBefore": "",
+	"startUnlocked": true
+}

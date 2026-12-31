@@ -29,3 +29,13 @@ art/build_html-debug.bat
 mod_core
 setup/google-services.json
 astc-textures
+
+### 3D models of Nova and Ignis
+# They can't be shared, so they only exist on the computer of their owner. Without them, the game shows a dark BF instead.
+# This doesn't remove them from compiled builds! Delete these from "mods" before sharing one.
+example_mods/models/nova/
+example_mods/characters/nova.json
+example_mods/characters/nova-*.json
+example_mods/models/ignis/
+example_mods/characters/ignis.json
+example_mods/characters/ignis-*.json

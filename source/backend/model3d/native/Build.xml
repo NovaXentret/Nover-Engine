@@ -1,0 +1,11 @@
+<xml>
+	<files id="model3d" dir="${this_dir}">
+		<file name="${this_dir}/ufbx.c" />
+		<file name="${this_dir}/model3d.cpp">
+			<depend name="${this_dir}/ufbx.h" />
+		</file>
+	</files>
+	<target id="haxe">
+		<files id="model3d" />
+	</target>
+</xml>

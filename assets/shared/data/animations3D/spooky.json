@@ -1,0 +1,6 @@
+{
+	"file": "spooky.fbx",
+	"animations": {
+		"idle": {"beats": 2, "length": 1.2, "face": {"smile": 1}}
+	}
+}

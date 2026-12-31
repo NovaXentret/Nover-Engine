@@ -133,12 +133,12 @@ options_graphics: "Grafika"
 options_language: "Jezyk"
 options_mobile_options: "Sterowanie mobilne"
 options_v-slice_options: "V-Slice"
-options_p-slice_options: Ustawienia P-Slice
+options_nover_engine_options: Ustawienia Nover Engine
 
 graphics_menu: "Ustawienia Graficzne"
 visuals_menu: "Ustawienia wygladu"
 gameplay_menu: "Ustawienia gry"
-vslice_menu: "Ustawienia P-Slice"
+vslice_menu: "Ustawienia Nover Engine"
 
 // Note Colors Menu
 note_colors_tip: "Wciśnij RESET aby zresetować wybraną strzałkę"

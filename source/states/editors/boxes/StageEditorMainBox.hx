@@ -10,10 +10,11 @@ class StageEditorMainBox extends PsychUIBox {
 
     public function new(host:StageEditorState) {
         this.host = host;
-        super(FlxG.width - 225, 10, 200, 400, ['Meta', 'Data', 'Object']);
+        super(FlxG.width - 225, 10, 200, 480, ['Meta', 'Data', 'Object', '3D']);
         addDataTab();
 		addObjectTab();
 		addMetaTab();
+		add3DTab();
     }
 
 
@@ -22,6 +23,9 @@ class StageEditorMainBox extends PsychUIBox {
 	var hideGirlfriendCheckbox:PsychUICheckBox;
 	var zoomStepper:PsychUINumericStepper;
 	var cameraSpeedStepper:PsychUINumericStepper;
+	var windStepperX:PsychUINumericStepper;
+	var windStepperY:PsychUINumericStepper;
+	var windFlutterStepper:PsychUINumericStepper;
 	var camDadStepperX:PsychUINumericStepper;
 	var camDadStepperY:PsychUINumericStepper;
 	var camGfStepperX:PsychUINumericStepper;
@@ -32,7 +36,6 @@ class StageEditorMainBox extends PsychUIBox {
 	function addDataTab()
 	{
 		var tab_group = getTab('Data').menu;
-        var stageJson = host.stageJson;
 
 		var objX = 10;
 		var objY = 20;
@@ -52,23 +55,23 @@ class StageEditorMainBox extends PsychUIBox {
 
 		directoryDropDown = new PsychUIDropDownMenu(objX, objY, folderList, function(sel:Int, selected:String)
 		{
-			stageJson.directory = selected;
+			host.stageJson.directory = selected;
 			host.saveObjectsToJson();
 			FlxTransitionableState.skipNextTransIn = FlxTransitionableState.skipNextTransOut = true;
-			MusicBeatState.switchState(new StageEditorState(host.lastLoadedStage, stageJson));
+			MusicBeatState.switchState(new StageEditorState(host.lastLoadedStage, host.stageJson));
 		});
-		directoryDropDown.selectedLabel = stageJson.directory;
+		directoryDropDown.selectedLabel = host.stageJson.directory;
 
 		objY += 50;
 		tab_group.add(new FlxText(objX, objY - 18, 100, 'UI Style:'));
-		uiInputText = new PsychUIInputText(objX, objY, 100, stageJson.stageUI != null ? stageJson.stageUI : '', 8);
-		uiInputText.onChange = function(old:String, cur:String) stageJson.stageUI = uiInputText.text;
+		uiInputText = new PsychUIInputText(objX, objY, 100, host.stageJson.stageUI != null ? host.stageJson.stageUI : '', 8);
+		uiInputText.onChange = function(old:String, cur:String) host.stageJson.stageUI = uiInputText.text;
 
 		objY += 30;
 		hideGirlfriendCheckbox = new PsychUICheckBox(objX, objY, 'Hide Girlfriend?', 100);
 		hideGirlfriendCheckbox.onClick = function()
 		{
-			stageJson.hide_girlfriend = hideGirlfriendCheckbox.checked;
+			host.stageJson.hide_girlfriend = hideGirlfriendCheckbox.checked;
 			host.gf.visible = !hideGirlfriendCheckbox.checked;
 			if (host.focusRadioGroup.checked > -1)
 			{
@@ -86,59 +89,59 @@ class StageEditorMainBox extends PsychUIBox {
 
 		var cx:Float = 0;
 		var cy:Float = 0;
-		if (stageJson.camera_opponent != null && stageJson.camera_opponent.length > 1)
+		if (host.stageJson.camera_opponent != null && host.stageJson.camera_opponent.length > 1)
 		{
-			cx = stageJson.camera_opponent[0];
-			cy = stageJson.camera_opponent[0];
+			cx = host.stageJson.camera_opponent[0];
+			cy = host.stageJson.camera_opponent[1];
 		}
 		camDadStepperX = new PsychUINumericStepper(objX, objY, 50, cx, -10000, 10000, 0);
 		camDadStepperY = new PsychUINumericStepper(objX + 80, objY, 50, cy, -10000, 10000, 0);
 		camDadStepperX.onValueChange = camDadStepperY.onValueChange = function()
 		{
-			if (stageJson.camera_opponent == null)
-				stageJson.camera_opponent = [0, 0];
-			stageJson.camera_opponent[0] = camDadStepperX.value;
-			stageJson.camera_opponent[1] = camDadStepperY.value;
+			if (host.stageJson.camera_opponent == null)
+				host.stageJson.camera_opponent = [0, 0];
+			host.stageJson.camera_opponent[0] = camDadStepperX.value;
+			host.stageJson.camera_opponent[1] = camDadStepperY.value;
 			host._updateCamera();
 		};
 
 		objY += 40;
 		var cx:Float = 0;
 		var cy:Float = 0;
-		if (stageJson.camera_girlfriend != null && stageJson.camera_girlfriend.length > 1)
+		if (host.stageJson.camera_girlfriend != null && host.stageJson.camera_girlfriend.length > 1)
 		{
-			cx = stageJson.camera_girlfriend[0];
-			cy = stageJson.camera_girlfriend[0];
+			cx = host.stageJson.camera_girlfriend[0];
+			cy = host.stageJson.camera_girlfriend[1];
 		}
 		tab_group.add(new FlxText(objX, objY - 18, 100, 'Girlfriend:'));
 		camGfStepperX = new PsychUINumericStepper(objX, objY, 50, cx, -10000, 10000, 0);
 		camGfStepperY = new PsychUINumericStepper(objX + 80, objY, 50, cy, -10000, 10000, 0);
 		camGfStepperX.onValueChange = camGfStepperY.onValueChange = function()
 		{
-			if (stageJson.camera_girlfriend == null)
-				stageJson.camera_girlfriend = [0, 0];
-			stageJson.camera_girlfriend[0] = camGfStepperX.value;
-			stageJson.camera_girlfriend[1] = camGfStepperY.value;
+			if (host.stageJson.camera_girlfriend == null)
+				host.stageJson.camera_girlfriend = [0, 0];
+			host.stageJson.camera_girlfriend[0] = camGfStepperX.value;
+			host.stageJson.camera_girlfriend[1] = camGfStepperY.value;
 			host._updateCamera();
 		};
 
 		objY += 40;
 		var cx:Float = 0;
 		var cy:Float = 0;
-		if (stageJson.camera_boyfriend != null && stageJson.camera_boyfriend.length > 1)
+		if (host.stageJson.camera_boyfriend != null && host.stageJson.camera_boyfriend.length > 1)
 		{
-			cx = stageJson.camera_boyfriend[0];
-			cy = stageJson.camera_boyfriend[0];
+			cx = host.stageJson.camera_boyfriend[0];
+			cy = host.stageJson.camera_boyfriend[1];
 		}
 		tab_group.add(new FlxText(objX, objY - 18, 100, 'Boyfriend:'));
 		camBfStepperX = new PsychUINumericStepper(objX, objY, 50, cx, -10000, 10000, 0);
 		camBfStepperY = new PsychUINumericStepper(objX + 80, objY, 50, cy, -10000, 10000, 0);
 		camBfStepperX.onValueChange = camBfStepperY.onValueChange = function()
 		{
-			if (stageJson.camera_boyfriend == null)
-				stageJson.camera_boyfriend = [0, 0];
-			stageJson.camera_boyfriend[0] = camBfStepperX.value;
-			stageJson.camera_boyfriend[1] = camBfStepperY.value;
+			if (host.stageJson.camera_boyfriend == null)
+				host.stageJson.camera_boyfriend = [0, 0];
+			host.stageJson.camera_boyfriend[0] = camBfStepperX.value;
+			host.stageJson.camera_boyfriend[1] = camBfStepperY.value;
 			host._updateCamera();
 		};
 
@@ -146,21 +149,43 @@ class StageEditorMainBox extends PsychUIBox {
 		tab_group.add(new FlxText(objX, objY - 18, 100, 'Camera Data:'));
 		objY += 20;
 		tab_group.add(new FlxText(objX, objY - 18, 100, 'Zoom:'));
-		zoomStepper = new PsychUINumericStepper(objX, objY, 0.05, stageJson.defaultZoom, host.minZoom, host.maxZoom, 2);
+		zoomStepper = new PsychUINumericStepper(objX, objY, 0.05, host.stageJson.defaultZoom, host.minZoom, host.maxZoom, 2);
 		zoomStepper.onValueChange = function()
 		{
-			stageJson.defaultZoom = zoomStepper.value;
-			FlxG.camera.zoom = stageJson.defaultZoom;
+			host.stageJson.defaultZoom = zoomStepper.value;
+			FlxG.camera.zoom = host.stageJson.defaultZoom;
 		};
 
 		tab_group.add(new FlxText(objX + 80, objY - 18, 100, 'Speed:'));
-		cameraSpeedStepper = new PsychUINumericStepper(objX + 80, objY, 0.1, stageJson.camera_speed != null ? stageJson.camera_speed : 1, 0, 10, 2);
+		cameraSpeedStepper = new PsychUINumericStepper(objX + 80, objY, 0.1, host.stageJson.camera_speed != null ? host.stageJson.camera_speed : 1, 0, 10, 2);
 		cameraSpeedStepper.onValueChange = function()
 		{
-			stageJson.camera_speed = cameraSpeedStepper.value;
-			FlxG.camera.followLerp = 0.04 * stageJson.camera_speed;
+			host.stageJson.camera_speed = cameraSpeedStepper.value;
+			FlxG.camera.followLerp = 0.04 * host.stageJson.camera_speed;
 		};
 		FlxG.camera.followLerp = 0.04 * cameraSpeedStepper.value;
+
+		objY += 50;
+		tab_group.add(new FlxText(objX, objY - 18, 190, 'Wind (only for 3D characters):'));
+		objY += 20;
+		tab_group.add(new FlxText(objX, objY - 18, 80, 'Right:'));
+		tab_group.add(new FlxText(objX + 95, objY - 18, 80, 'Up:'));
+		windStepperX = new PsychUINumericStepper(objX, objY, 0.1, 0, -10, 10, 2);
+		windStepperY = new PsychUINumericStepper(objX + 95, objY, 0.1, 0, -10, 10, 2);
+		objY += 40;
+		tab_group.add(new FlxText(objX, objY - 18, 80, 'Flutter:'));
+		windFlutterStepper = new PsychUINumericStepper(objX, objY, 0.1, 1, 0, 5, 2);
+		windStepperX.onValueChange = windStepperY.onValueChange = windFlutterStepper.onValueChange = function()
+		{
+			if (windStepperX.value == 0 && windStepperY.value == 0) Reflect.deleteField(host.stageJson, 'wind');
+			else host.stageJson.wind = {x: windStepperX.value, y: windStepperY.value, flutter: windFlutterStepper.value};
+			backend.model3d.Wind.load(host.stageJson.wind);
+			host.unsavedProgress = true;
+		};
+		updateWindUI();
+		tab_group.add(windStepperX);
+		tab_group.add(windStepperY);
+		tab_group.add(windFlutterStepper);
 
 		tab_group.add(hideGirlfriendCheckbox);
 		tab_group.add(camDadStepperX);
@@ -538,9 +563,146 @@ class StageEditorMainBox extends PsychUIBox {
 		tab_group.add(oppDropdown);
 	}
 
+	var stage3DCheckbox:PsychUICheckBox;
+	var turn2DCheckbox:PsychUICheckBox;
+	var stage3DInput:PsychUIInputText;
+	/** Field of the JSON, its name, step, default, minimum and maximum **/
+	static final STAGE_3D_OPTIONS:Array<Array<Dynamic>> = [
+		['scale', 'Pixels per Meter:', 1, 75, 1, 2000],
+		['distance', 'Camera Distance:', 1, 20, 2, 500],
+		['x', 'Center X:', 10, 680, -10000, 10000],
+		['y', 'Floor Y:', 10, 850, -10000, 10000],
+		['floor', 'Floor Height:', 0.1, 0, -500, 500],
+		['camera_height', 'Camera Height:', 0.5, 3, -100, 100],
+		['depth', 'Depth:', 0.5, 0, -500, 500],
+		['gf_depth', 'GF Depth:', 0.5, 0, -500, 500],
+		['ambient', 'Ambient Light:', 0.05, 0.62, 0, 5],
+		['light', 'Light:', 0.05, 0.55, 0, 5],
+		['brightness', 'Brightness:', 0.05, 1, 0, 5],
+		['shadows', 'Shadows:', 0.05, 0.45, 0, 1]
+	];
+	var stage3DSteppers:Array<PsychUINumericStepper> = [];
+	var turnStepperX:PsychUINumericStepper;
+	var turnStepperY:PsychUINumericStepper;
+
+	function add3DTab()
+	{
+		var tab_group = getTab('3D').menu;
+		var objX = 10;
+		var objY = 10;
+
+		stage3DCheckbox = new PsychUICheckBox(objX, objY, '3D Stage', 150);
+		stage3DCheckbox.onClick = function()
+		{
+			if (stage3DCheckbox.checked) save3DData();
+			else
+			{
+				Reflect.deleteField(host.stageJson, 'model3D');
+				host.reloadModelStage();
+			}
+			host.unsavedProgress = true;
+		};
+
+		objY += 42;
+		tab_group.add(new FlxText(objX, objY - 16, 180, 'Model ("models" folder, optional):'));
+		stage3DInput = new PsychUIInputText(objX, objY, 175, '', 8);
+		stage3DInput.onChange = function(old:String, cur:String)
+			if (cur.trim() == '' || NativeFileSystem.exists(backend.model3d.ModelActor.findFile(cur))) save3DData();
+
+		objY += 38;
+		for (i => option in STAGE_3D_OPTIONS)
+		{
+			var x:Float = objX + (i % 2) * 95;
+			var y:Float = objY + Std.int(i / 2) * 38;
+			tab_group.add(new FlxText(x, y - 16, 95, option[1]));
+			var stepper:PsychUINumericStepper = new PsychUINumericStepper(x, y, option[2], option[3], option[4], option[5], 2);
+			stepper.onValueChange = save3DData;
+			stage3DSteppers.push(stepper);
+			tab_group.add(stepper);
+		}
+
+		objY += 38 * 6 + 14;
+		tab_group.add(new FlxText(objX, objY - 16, 190, 'Test the camera (right, up):'));
+		turnStepperX = new PsychUINumericStepper(objX, objY, 5, 0, -80, 80, 0);
+		turnStepperY = new PsychUINumericStepper(objX + 95, objY, 5, 0, -20, 80, 0);
+		turnStepperX.onValueChange = turnStepperY.onValueChange = function() host.turnModelStage(turnStepperX.value, turnStepperY.value);
+
+		turn2DCheckbox = new PsychUICheckBox(objX, objY + 28, '2D characters turn with it', 150);
+		turn2DCheckbox.onClick = save3DData;
+		tab_group.add(turn2DCheckbox);
+
+		tab_group.add(turnStepperX);
+		tab_group.add(turnStepperY);
+		tab_group.add(stage3DInput);
+		tab_group.add(stage3DCheckbox);
+		update3DUI();
+	}
+
+	function save3DData()
+	{
+		if (!stage3DCheckbox.checked) return;
+
+		var data:Dynamic = host.stageJson.model3D != null ? host.stageJson.model3D : {};
+		var file:String = stage3DInput.text.trim();
+		if (file.length > 0) data.file = file;
+		else Reflect.deleteField(data, 'file');
+		var position:Array<Float> = [0, 0];
+		for (i => option in STAGE_3D_OPTIONS)
+		{
+			var value:Float = stage3DSteppers[i].value;
+			switch (option[0])
+			{
+				case 'x': position[0] = value;
+				case 'y': position[1] = value;
+				default: Reflect.setField(data, option[0], value);
+			}
+		}
+		data.position = position;
+		if (turn2DCheckbox.checked) Reflect.deleteField(data, 'turn_2d');
+		else data.turn_2d = false;
+		host.stageJson.model3D = data;
+		host.unsavedProgress = true;
+		host.reloadModelStage();
+		host.turnModelStage(turnStepperX.value, turnStepperY.value);
+	}
+
+	function update3DUI()
+	{
+		var data:Dynamic = host.stageJson.model3D;
+		stage3DCheckbox.checked = data != null;
+		stage3DInput.text = data != null && data.file != null ? data.file : '';
+		for (i => option in STAGE_3D_OPTIONS)
+		{
+			var value:Null<Float> = null;
+			if (data != null)
+				value = switch (option[0])
+				{
+					case 'x': data.position != null ? data.position[0] : null;
+					case 'y': data.position != null ? data.position[1] : null;
+					default: Reflect.field(data, option[0]);
+				}
+			stage3DSteppers[i].value = value != null ? value : option[3];
+		}
+		turn2DCheckbox.checked = data == null || data.turn_2d != false;
+		turnStepperX.value = turnStepperY.value = 0;
+		host.reloadModelStage();
+		host.turnModelStage(0, 0);
+	}
+
+	function updateWindUI()
+	{
+		var wind = host.stageJson.wind;
+		windStepperX.value = wind != null && wind.x != null ? wind.x : 0;
+		windStepperY.value = wind != null && wind.y != null ? wind.y : 0;
+		windFlutterStepper.value = wind != null && wind.flutter != null ? wind.flutter : 1;
+		backend.model3d.Wind.load(wind);
+	}
+
     	public function updateStageDataUI()
 	{
         var stageJson = host.stageJson;
+		updateWindUI();
+		update3DUI();
 		// input texts
 		uiInputText.text = (stageJson.stageUI != null ? stageJson.stageUI : '');
 		// checkboxes

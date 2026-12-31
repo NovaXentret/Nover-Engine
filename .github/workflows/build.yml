@@ -28,7 +28,7 @@ on:
 
 env:
   HAXE_VERSION: 4.3.6
-  PROJECT_NAME: PSliceEngine
+  PROJECT_NAME: NoverEngine
 
 jobs:
   build:
@@ -116,11 +116,11 @@ jobs:
           echo $SIGNING_FILE | base64 -d > ./key.keystore;
           sha256sum ./key.keystore;
 
-          mv '${{env.OUT_DIR}}PSliceEngine-release.apk' '${{env.OUT_DIR}}PSliceEngine-unsigned.apk';
-          $ANDROID_HOME/build-tools/35.0.1/zipalign -P 16 -f -v 4 '${{env.OUT_DIR}}PSliceEngine-unsigned.apk' '${{env.OUT_DIR}}PSliceEngine-release.apk' > /dev/null;
+          mv '${{env.OUT_DIR}}NoverEngine-release.apk' '${{env.OUT_DIR}}NoverEngine-unsigned.apk';
+          $ANDROID_HOME/build-tools/35.0.1/zipalign -P 16 -f -v 4 '${{env.OUT_DIR}}NoverEngine-unsigned.apk' '${{env.OUT_DIR}}NoverEngine-release.apk' > /dev/null;
 
-          $ANDROID_HOME/build-tools/35.0.1/apksigner sign --ks key.keystore --ks-key-alias $SIGNING_ALIAS --ks-pass "env:SIGNING_KEY" --key-pass "env:SIGNING_KEY" '${{env.OUT_DIR}}PSliceEngine-release.apk';
-          rm '${{env.OUT_DIR}}PSliceEngine-unsigned.apk';
+          $ANDROID_HOME/build-tools/35.0.1/apksigner sign --ks key.keystore --ks-key-alias $SIGNING_ALIAS --ks-pass "env:SIGNING_KEY" --key-pass "env:SIGNING_KEY" '${{env.OUT_DIR}}NoverEngine-release.apk';
+          rm '${{env.OUT_DIR}}NoverEngine-unsigned.apk';
 
       - name: Make IPA
         if: inputs.name == 'iOS'

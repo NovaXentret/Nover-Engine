@@ -6,6 +6,8 @@ import shaders.RainShader;
 #if !LEGACY_PSYCH
 import objects.Note;
 import objects.Character;
+import objects.Character3D;
+import novasthings.objects.effects.SpookyDance;
 #else
 using mikolka.compatibility.stages.misc.CharUtills;
 #end
@@ -23,6 +25,10 @@ class SpookyMansionErect extends BaseStage
 	var boyfriendGhost:Character;
 	var gfGhost:Character;
 	var dadGhost:Character;
+
+	/** 3D characters don't need a dark version or a ghost, they get dark by themselves **/
+	var darkness:Float = 1;
+	var dance:SpookyDance;
 
 	public function new() {
 		super();
@@ -68,6 +74,14 @@ class SpookyMansionErect extends BaseStage
         if (!VsliceOptions.LOW_QUALITY) makeChars();
 		add(stairsDark);
 		add(stairsLight);
+		dance = new SpookyDance();
+		updateDarkness();
+	}
+
+	function updateDarkness()
+	{
+		for (char in [boyfriend, dad, gf])
+			if (char != null && Character3D.is3D(char)) cast(char, Character3D).darkness = darkness;
 	}
 
 	override function update(elapsed:Float) {
@@ -76,6 +90,7 @@ class SpookyMansionErect extends BaseStage
 		shader?.update(elapsed);
 		}
 		super.update(elapsed);
+		updateDarkness();
 	}
 	var lightningStrikeBeat:Int = 0;
 	var lightningOffset:Int = 8;
@@ -83,6 +98,7 @@ class SpookyMansionErect extends BaseStage
 	override function beatHit()
 	{
 		super.beatHit();
+		dance.beatHit(curBeat);
 		if(VsliceOptions.LOW_QUALITY) return;
 		if(curBeat == 4 && songName == "spookeez-erect") lightningStrikeShit(false); 
 		if (FlxG.random.bool(10) && curBeat > lightningStrikeBeat + lightningOffset)
@@ -90,12 +106,15 @@ class SpookyMansionErect extends BaseStage
 			lightningStrikeShit(); 
 		}
 
-        if (curBeat % game.boyfriend.danceEveryNumBeats == 0 && !boyfriend.getAnimationName().startsWith('sing') && !game.boyfriend.stunned)
-			boyfriendGhost.dance();
-		if (curBeat % game.dad.danceEveryNumBeats == 0 && !dad.getAnimationName().startsWith('sing') && !game.dad.stunned)
-			dadGhost.dance();
-		if (curBeat % game.gf.danceEveryNumBeats == 0 && !gf.getAnimationName().startsWith('sing') && !game.gf.stunned)
-			gfGhost.dance();
+		danceGhost(boyfriendGhost, boyfriend);
+		danceGhost(dadGhost, dad);
+		danceGhost(gfGhost, gf);
+	}
+
+	function danceGhost(ghost:Character, char:Character)
+	{
+		if (ghost != null && char != null && curBeat % char.danceEveryNumBeats == 0 && !char.getAnimationName().startsWith('sing') && !char.stunned)
+			ghost.dance();
 	}
     override function goodNoteHit(note:Note) {
         var anims = [ "singLEFT","singDOWN","singUP","singRIGHT"];
@@ -143,13 +162,12 @@ class SpookyMansionErect extends BaseStage
 			{
 				halloweenBGLight.alpha = 0;
 				stairsLight.alpha = 0;
-				boyfriend.alpha = 1;
-				dad.alpha = 1;
-				gf.alpha = 1;
-
-				gfGhost.alpha = 0;
-				boyfriendGhost.alpha = 0;
-				dadGhost.alpha = 0;
+				darkness = 1;
+				for (pair in pairs())
+				{
+					pair.char.alpha = 1;
+					pair.ghost.alpha = 0;
+				}
 			});
 			FlxTimer.wait(0.12, () ->
 			{
@@ -164,25 +182,21 @@ class SpookyMansionErect extends BaseStage
 				if (VsliceOptions.FLASHBANG)
 				{
 					PicoCapableStage.instance?.ABot_plink();
-					boyfriend.alpha = 0;
-					dad.alpha = 0;
-					gf.alpha = 0;
 					halloweenBGLight.alpha = 1;
 					stairsLight.alpha = 1;
+					darkness = 0;
+					FlxTween.tween(this, {darkness: 1}, 1.5);
 
-					gfGhost.alpha = 1;
-					boyfriendGhost.alpha = 1;
-					dadGhost.alpha = 1;
-					FlxTween.tween(boyfriendGhost, {alpha: 0}, 1.5);
-					FlxTween.tween(gfGhost, {alpha: 0}, 1.5);
-					FlxTween.tween(dadGhost, {alpha: 0}, 1.5);
+					for (pair in pairs())
+					{
+						pair.char.alpha = 0;
+						pair.ghost.alpha = 1;
+						FlxTween.tween(pair.ghost, {alpha: 0}, 1.5);
+						FlxTween.tween(pair.char, {alpha: 1}, 1.5);
+					}
 
 					FlxTween.tween(halloweenBGLight, {alpha: 0}, 1.5);
 					FlxTween.tween(stairsLight, {alpha: 0}, 1.5);
-
-					FlxTween.tween(boyfriend, {alpha: 1}, 1.5);
-					FlxTween.tween(gf, {alpha: 1}, 1.5);
-					FlxTween.tween(dad, {alpha: 1}, 1.5);
 				}
 			});
 
@@ -202,31 +216,32 @@ class SpookyMansionErect extends BaseStage
 		}
 	}
 
+	/** The characters that have a ghost, with it **/
+	function pairs():Array<{char:Character, ghost:Character}>
+		return [
+			for (pair in [{char: boyfriend, ghost: boyfriendGhost}, {char: gf, ghost: gfGhost}, {char: dad, ghost: dadGhost}])
+				if (pair.char != null && pair.ghost != null) pair
+		];
+
 	function makeChars()
 	{
-		
-		var bfName = PlayState.instance.boyfriend.curCharacter.split("-")[0]; 
-		var dadName = PlayState.instance.dad.curCharacter.split("-")[0]; 
+		var bfName = boyfriend.curCharacter.split("-")[0];
 		if(bfName == "pico") bfName = "pico-playable";
 
-		var gfMode = PlayState.instance.gf.curCharacter.split("-")[0];
-		gfGhost = new Character(game.gf.x, game.gf.y, gfMode);
-		// if (gfMode == 'nene')
-		// 	gfGhost.y -= 200;
-		game.add(gfGhost);
-		gfGhost.dance();
-		
-		boyfriendGhost = new Character(game.boyfriend.x, game.boyfriend.y, bfName, true);
-		game.add(boyfriendGhost);
-		boyfriendGhost.dance();
+		if (gf != null) gfGhost = makeGhost(gf, gf.curCharacter.split("-")[0], false);
+		boyfriendGhost = makeGhost(boyfriend, bfName, true);
+		dadGhost = makeGhost(dad, dad.curCharacter.split("-")[0], true);
+		if (dadGhost != null) dadGhost.flipX = false;
+	}
 
-		dadGhost = new Character(game.dad.x, game.dad.y, dadName, true);
-		dadGhost.flipX = false;
-		game.add(dadGhost);
-		dadGhost.dance();
+	function makeGhost(char:Character, name:String, isPlayer:Bool):Character
+	{
+		if (Character3D.is3D(char)) return null;
 
-		boyfriendGhost.alpha = 0;
-		gfGhost.alpha = 0;
-		dadGhost.alpha = 0;
+		var ghost:Character = new Character(char.x, char.y, name, isPlayer);
+		game.add(ghost);
+		ghost.dance();
+		ghost.alpha = 0;
+		return ghost;
 	}
 }

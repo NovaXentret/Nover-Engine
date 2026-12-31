@@ -3,6 +3,7 @@ package mikolka.stages.standard;
 import shaders.WiggleEffectRuntime;
 import mikolka.stages.cutscenes.SchoolDoof;
 import flixel.addons.effects.FlxTrail;
+import novasthings.objects.effects.EvilSchoolEffect;
 import mikolka.compatibility.VsliceOptions;
 
 #if !LEGACY_PSYCH
@@ -15,6 +16,8 @@ class SchoolEvil extends BaseStage
 {
 	var bg:BGSprite;
 	var wiggle:WiggleEffectRuntime;
+	var screen:EvilSchoolEffect;
+
 	override function create()
 	{
 		var _song = PlayState.SONG;
@@ -68,12 +71,17 @@ class SchoolEvil extends BaseStage
 	}
 	override function createPost()
 	{
-		var trail:FlxTrail = new FlxTrail(dad, null, 4, 24, 0.3, 0.069);
 		if(VsliceOptions.SHADERS){
 			wiggle = new WiggleEffectRuntime(2, 4, 0.017, WiggleEffectType.DREAMY);
 			bg.shader = wiggle;
+			screen = new EvilSchoolEffect(camGame, [camHUD, camOther]);
+			add(screen);
 		}
-		addBehindDad(trail);
+		#if cpp
+		if (objects.Character3D.is3D(dad)) addBehindDad(new novasthings.objects.effects.ModelTrail(cast dad));
+		else
+		#end
+		addBehindDad(new FlxTrail(dad, null, 4, 24, 0.3, 0.069));
 	}
 	override function update(elapsed:Float) {
 		super.update(elapsed);
@@ -91,6 +99,7 @@ class SchoolEvil extends BaseStage
 					bgGhouls.dance(true);
 					bgGhouls.visible = true;
 				}
+				screen?.burst(0.8, 1.5);
 		}
 	}
 	

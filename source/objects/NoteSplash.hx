@@ -221,8 +221,11 @@ class NoteSplash extends FlxSprite
 		var tempShader:RGBPalette = null;
 		if (config.allowRGB)
 		{
-			Note.initializeGlobalRGBShader(noteData % Note.colArray.length);
-			if (inEditor || (note == null || note.noteSplashData.useRGBShader) && (PlayState.SONG == null || !PlayState.SONG.disableNoteRGB))
+			var direction:Int = noteData % Note.colArray.length;
+			var charColors:Array<FlxColor> = (note != null) ? note.charColors : null;
+			var basePalette:RGBPalette = (charColors != null) ? Note.getCharacterPalette(charColors) : Note.initializeGlobalRGBShader(direction);
+			var isRawSplash:Bool = (note != null && note.charRawTextures && note.charSplashSkin != null && note.charSplashSkin == texture);
+			if (inEditor || (note == null || (note.noteSplashData.useRGBShader && !isRawSplash)) && (PlayState.SONG == null || !PlayState.SONG.disableNoteRGB))
 			{
 				tempShader = new RGBPalette();
 				// If Note RGB is enabled:
@@ -235,8 +238,9 @@ class NoteSplash extends FlxSprite
 						{
 							if (i > 2) break;
 
-							var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[noteData % Note.colArray.length];
-							if (PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[noteData % Note.colArray.length];
+							var arr:Array<FlxColor> = ClientPrefs.data.arrowRGB[direction];
+							if (PlayState.isPixelStage) arr = ClientPrefs.data.arrowRGBPixel[direction];
+							if (charColors != null) arr = charColors;
 
 							var rgb = colors[i];
 							if (rgb == null)
@@ -261,7 +265,7 @@ class NoteSplash extends FlxSprite
 							else if (i == 2) tempShader.b = color;
 						}
 					}
-					else tempShader.copyValues(Note.globalRgbShaders[noteData % Note.colArray.length]);
+					else tempShader.copyValues(basePalette);
 
 					if (note != null)
 					{
@@ -270,7 +274,7 @@ class NoteSplash extends FlxSprite
 						if (note.noteSplashData.b != -1) tempShader.b = note.noteSplashData.b;
 					}
 				}
-				else tempShader.copyValues(Note.globalRgbShaders[noteData % Note.colArray.length]);
+				else tempShader.copyValues(basePalette);
 			}
 		}
 		rgbShader.copyValues(tempShader);

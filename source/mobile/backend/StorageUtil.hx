@@ -115,7 +115,7 @@ enum abstract StorageType(String) from String to String
 {
 	final forcedPath = '/storage/emulated/0/';
 	final packageNameLocal = 'com.mikolka9144.pslice';
-	final fileLocal = 'PSliceEngine';
+	final fileLocal = 'NoverEngine';
 
 	//* Important note
 	// These hold cached directories from methods 

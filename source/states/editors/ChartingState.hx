@@ -681,6 +681,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		girlfriendDropDown.selectedLabel = PlayState.SONG.gfVersion;
 		stageDropDown.selectedLabel = PlayState.SONG.stage;
 		StageData.loadDirectory(PlayState.SONG);
+		reloadNotesDropdowns();
 
 		// DATA TAB
 		gameOverCharDropDown.selectedLabel = PlayState.SONG.gameOverChar;
@@ -3405,6 +3406,17 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			for (id => event in defaultEvents)
 				if(!eventsList.contains(event))
 					eventsList.insert(id, event);
+
+			var names:Array<String> = [for (event in eventsList) event[0]];
+			for (event in novasthings.objects.CustomEvents.list)
+				if(!names.contains(event[0]))
+					eventsList.push(event);
+			#if cpp
+			if(StageData.is3D(PlayState.SONG?.stage))
+				for (event in novasthings.objects.Stage3DEvents.list)
+					if(!names.contains(event[0]))
+						eventsList.push(event);
+			#end
 			
 			var displayEventsList:Array<String> = [];
 			for (id => data in eventsList)
@@ -3634,6 +3646,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			PlayState.SONG.stage = stage;
 			StageData.loadDirectory(PlayState.SONG);
+			reloadNotesDropdowns(); // 3D stages have more events
 			trace('selected $stage');
 		});
 		

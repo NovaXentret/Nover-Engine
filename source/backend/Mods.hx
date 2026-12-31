@@ -25,6 +25,7 @@ class Mods
 		'shaders',
 		'videos',
 		'images',
+		'models',
 		'stages',
 		'weeks',
 		'fonts',
@@ -188,7 +189,7 @@ class Mods
 			{
 				var dat:Array<String> = mod.split("|");
 				var folder:String = dat[0];
-				if(folder.trim().length > 0 && NativeFileSystem.exists(Paths.mods(folder)) && NativeFileSystem.isDirectory(Paths.mods(folder)) && !added.contains(folder))
+				if(folder.trim().length > 0 && NativeFileSystem.exists(Paths.mods(folder)) && NativeFileSystem.isDirectory(Paths.mods(folder)) && !added.contains(folder) && !ignoreModFolders.contains(folder.toLowerCase()))
 				{
 					added.push(folder);
 					list.push([folder, (dat[1] == "1")]);

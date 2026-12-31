@@ -1,0 +1,14 @@
+{
+	"file": "speaker.fbx",
+	"animations": {
+		"danceLeft": {"length": 0.45, "face": {"smile": 0.4}},
+		"danceRight": {"base": "danceLeft", "length": 0.45, "face": {"smile": 0.4}},
+		"singLEFT": {"base": "danceLeft", "length": 0.6, "face": {"ee": 1, "smile": 0.3}},
+		"singRIGHT": {"base": "danceLeft", "length": 0.6, "face": {"ih": 1, "angry": 0.35}},
+		"singUP": {"base": "danceLeft", "length": 0.6, "face": {"aa": 1, "surprised": 0.25}},
+		"singDOWN": {"base": "danceLeft", "length": 0.6, "face": {"oh": 1, "angry": 0.3}},
+		"cheer": {"base": "danceLeft", "length": 0.7, "face": {"aa": 0.7, "smile": 1, "blink": 1}},
+		"sad": {"base": "danceLeft", "length": 0.6, "face": {"sad": 1}},
+		"scared": {"base": "danceLeft", "length": 0.5, "loop": true, "face": {"surprised": 1, "sad": 0.5}}
+	}
+}

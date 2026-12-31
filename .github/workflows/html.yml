@@ -3,8 +3,8 @@ on:
 
 env:
   HAXE_VERSION: 4.3.6
-  PROJECT_NAME: PSliceEngine
-  cacheLibrariesPath: P-Slice.1.0.desktop-cache
+  PROJECT_NAME: NoverEngine
+  cacheLibrariesPath: NoverEngine.desktop-cache
 
 jobs:
   build:

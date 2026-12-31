@@ -5,6 +5,8 @@ import objects.StrumNote;
 import objects.NoteSplash;
 import objects.Alphabet;
 import options.Option;
+import objects.Bar;
+import novasthings.objects.ImageBar;
 
 class VisualsSettingsSubState extends BaseOptionsMenu
 {
@@ -108,6 +110,13 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		option.decimals = 1;
 		addOption(option);
 
+		var option:Option = new Option('Character Notes:',
+			"Should characters with their own Note colors\nand textures override the ones you picked?",
+			'characterNoteColors',
+			STRING,
+			['Enabled', 'Opponent Only', 'Disabled']);
+		addOption(option);
+
 		var option:Option = new Option('Hide HUD',
 			'If checked, hides most HUD elements.',
 			'hideHud',
@@ -139,6 +148,17 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 
+		var barSkins:Array<String> = ImageBar.skinList();
+		if(!barSkins.contains(ClientPrefs.data.healthBarSkin))
+			ClientPrefs.data.healthBarSkin = ClientPrefs.defaultData.healthBarSkin; //Reset to default if saved skin couldnt be found
+		var option:Option = new Option('Health Bar:',
+			"Select your preferred Health Bar.\n\"Char Based\" uses the ones that the characters have.",
+			'healthBarSkin',
+			STRING,
+			barSkins);
+		addOption(option);
+		option.onChange = reloadHealthBar;
+
 		var option:Option = new Option('Health Bar Opacity',
 			'How much transparent should the health bar and icons be.',
 			'healthBarAlpha',
@@ -149,6 +169,7 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		option.changeValue = 0.1;
 		option.decimals = 1;
 		addOption(option);
+		option.onChange = function() if(healthBar != null) healthBar.alpha = ClientPrefs.data.healthBarAlpha;
 		
 		var option:Option = new Option('FPS Counter',
 			'If unchecked, hides FPS Counter.',
@@ -213,6 +234,10 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		if(lastSelected == curSelected) return;
 		else lastSelected = curSelected;
 
+		var showsBar:Bool = curOption.variable.startsWith('healthBar');
+		if(showsBar && healthBar == null) reloadHealthBar();
+		if(healthBar != null) healthBar.visible = showsBar;
+
 		switch(curOption.variable)
 		{
 			case 'noteSkin', 'splashSkin', 'splashAlpha':
@@ -238,6 +263,27 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 				}
 				notesShown = false;
 		}
+	}
+
+	var healthBar:Bar;
+	function reloadHealthBar()
+	{
+		if(healthBar != null)
+		{
+			remove(healthBar, true);
+			healthBar.destroy();
+		}
+
+		var value:Void->Float = function() return 0.5;
+		var settings:BarSettings = ImageBar.findSettings(ClientPrefs.data.healthBarSkin);
+		healthBar = settings != null ? new ImageBar(0, 0, settings, 0xFFAF66CE, 0xFF31AFD0, value, 0, 1) : new Bar(0, 0, 'healthBar', value);
+		healthBar.setColors(0xFFAF66CE, 0xFF31AFD0);
+		healthBar.leftToRight = false;
+		healthBar.screenCenter(X);
+		healthBar.y = 130 - healthBar.barHeight / 2;
+		healthBar.alpha = ClientPrefs.data.healthBarAlpha;
+		healthBar.update(0);
+		add(healthBar);
 	}
 
 	var changedMusic:Bool = false;

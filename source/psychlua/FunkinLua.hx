@@ -952,6 +952,20 @@ class FunkinLua {
 			MusicBeatState.getVariables().set(tag, leSprite);
 			leSprite.active = true;
 		});
+		#if cpp
+		// 3D models. "file" is inside of the "models" folder, and "height" is in pixels
+		Lua_helper.add_callback(lua, "makeLuaModel", function(tag:String, file:String, ?x:Float = 0, ?y:Float = 0, ?height:Float = 500) {
+			tag = tag.replace('.', '');
+			LuaUtils.destroyObject(tag);
+			MusicBeatState.getVariables().set(tag, new objects.ModelSprite(x, y, file, height));
+		});
+		Lua_helper.add_callback(lua, "addModelAnimation", function(tag:String, name:String, source:String, ?framerate:Float = 24, ?loop:Bool = true) {
+			var sprite:Dynamic = MusicBeatState.getVariables().get(tag);
+			if(!Std.isOfType(sprite, objects.ModelSprite)) return false;
+			cast(sprite, objects.ModelSprite).addAnimation(name, source, framerate, loop);
+			return true;
+		});
+		#end
 		Lua_helper.add_callback(lua, "makeAnimatedLuaSprite", function(tag:String, ?image:String = null, ?x:Float = 0, ?y:Float = 0, ?spriteType:String = 'auto') {
 			tag = tag.replace('.', '');
 			LuaUtils.destroyObject(tag);
@@ -1140,6 +1154,10 @@ class FunkinLua {
 			return (obj != null && Std.isOfType(obj, FlxSound));
 		});
 
+		// Moves the hair, tails, etc. of 3D characters. X blows to the right and Y blows up, 1 is the one of the limo.
+		Lua_helper.add_callback(lua, "setWind", function(x:Float, ?y:Float = 0, ?flutter:Float = 1, ?duration:Float = 0) {
+			backend.model3d.Wind.change(x, y, flutter, duration);
+		});
 		Lua_helper.add_callback(lua, "setHealthBarColors", function(left:String, right:String) {
 			var left_color:Null<FlxColor> = null;
 			var right_color:Null<FlxColor> = null;

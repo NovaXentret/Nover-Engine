@@ -1,0 +1,5 @@
+"FNF WEEK 1 Stage" by @SOAPYFELLA (Twitter)
+https://open3dlab.com/project/47977f99-d789-4fa8-aae5-d1f04f9d2531/
+
+Credit @SOAPYFELLA if you use it.
+Changes for this engine: exported to FBX, with its lights saved on the textures.

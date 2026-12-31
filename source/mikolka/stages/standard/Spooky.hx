@@ -1,6 +1,7 @@
 package mikolka.stages.standard;
 
 import mikolka.compatibility.VsliceOptions;
+import novasthings.objects.effects.SpookyDance;
 #if LEGACY_PSYCH
 using mikolka.compatibility.stages.misc.CharUtills;
 #end
@@ -8,6 +9,7 @@ class Spooky extends BaseStage
 {
 	var halloweenBG:BGSprite;
 	var halloweenWhite:BGSprite;
+	var dance:SpookyDance;
 	override function create()
 	{
 		if(!VsliceOptions.LOW_QUALITY) {
@@ -38,12 +40,14 @@ class Spooky extends BaseStage
 		halloweenWhite.alpha = 0;
 		halloweenWhite.blend = ADD;
 		add(halloweenWhite);
+		dance = new SpookyDance();
 	}
 
 	var lightningStrikeBeat:Int = 0;
 	var lightningOffset:Int = 8;
 	override function beatHit()
 	{
+		dance.beatHit(curBeat);
 		if (FlxG.random.bool(10) && curBeat > lightningStrikeBeat + lightningOffset)
 		{
 			lightningStrikeShit();

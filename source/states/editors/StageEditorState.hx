@@ -5,6 +5,7 @@ import states.editors.boxes.StageEditorMainBox;
 import states.editors.content.FileDialogHandler;
 import backend.StageData;
 import objects.Character;
+import objects.Character3D;
 import flixel.FlxObject;
 import flixel.util.FlxDestroyUtil;
 import psychlua.ModchartSprite;
@@ -72,11 +73,11 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		FlxG.camera.follow(null, LOCKON, 0);
 
 		loadJsonAssetDirectory();
-		gf = new Character(0, 0, stageJson._editorMeta != null ? stageJson._editorMeta.gf : 'gf');
+		gf = new Character3D(0, 0, stageJson._editorMeta != null ? stageJson._editorMeta.gf : 'gf');
 		gf.visible = !(stageJson.hide_girlfriend);
 		gf.scrollFactor.set(0.95, 0.95);
-		dad = new Character(0, 0, stageJson._editorMeta != null ? stageJson._editorMeta.dad : 'dad');
-		boyfriend = new Character(0, 0, stageJson._editorMeta != null ? stageJson._editorMeta.boyfriend : 'bf', true);
+		dad = new Character3D(0, 0, stageJson._editorMeta != null ? stageJson._editorMeta.dad : 'dad');
+		boyfriend = new Character3D(0, 0, stageJson._editorMeta != null ? stageJson._editorMeta.boyfriend : 'bf', true);
 
 		for (i in 0...4)
 		{
@@ -181,6 +182,30 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		}
 		helpTexts.active = helpTexts.visible = false;
 		add(helpTexts);
+	}
+
+	var modelStage:#if cpp objects.ModelStage #else Dynamic #end = null;
+
+	/** Shows what's on the "3D" tab **/
+	function reloadModelStage()
+	{
+		#if cpp
+		if (stageJson.model3D == null)
+		{
+			modelStage = FlxDestroyUtil.destroy(modelStage);
+			return;
+		}
+		if (modelStage == null) modelStage = new objects.ModelStage(stageJson.model3D);
+		else modelStage.load(stageJson.model3D);
+		modelStage.cameras = [camGame];
+		#end
+	}
+
+	function turnModelStage(x:Float, y:Float)
+	{
+		if (modelStage == null) return;
+		modelStage.turnX = x;
+		modelStage.turnY = y;
 	}
 
 	function updateSpriteList()
@@ -1041,6 +1066,16 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 	{
 		if (persistentDraw || subState == null)
 		{
+			gf.scrollFactor.set(modelStage != null ? 1 : 0.95, modelStage != null ? 1 : 0.95);
+			#if cpp
+			if (modelStage != null)
+			{
+				modelStage.gf = gf;
+				modelStage.dad = dad;
+				modelStage.boyfriend = boyfriend;
+				modelStage.draw();
+			}
+			#end
 			for (basic in stageSprites)
 				if (basic.visible)
 					basic.draw(curFilters);
@@ -1287,7 +1322,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			createPopup.visible = createPopup.active = false;
 			#if MODS_ALLOWED
 			var modFolder:String = (Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0) ? Paths.mods('${Mods.currentModDirectory}/images/') : Paths.mods('images/');
-			openSubState(new BasePrompt(480, 160, 'This file is not inside Psych Engine.', function(state:BasePrompt)
+			openSubState(new BasePrompt(480, 160, 'This file is not inside Nover Engine.', function(state:BasePrompt)
 			{
 				var txt:FlxText = new FlxText(0, state.bg.y + 60, 460, 'Copy to: "$modFolder"?', 11);
 				txt.alignment = CENTER;
@@ -1389,6 +1424,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 	{
 		destroySubStates = true;
 		animationEditor.destroy();
+		modelStage = FlxDestroyUtil.destroy(modelStage);
 		super.destroy();
 	}
 }

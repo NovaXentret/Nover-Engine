@@ -2,6 +2,10 @@ package objects;
 
 class HealthIcon extends FlxSprite
 {
+	/** Health needed for each icon, from 0 to 100 **/
+	public static final LOSING_HEALTH:Float = 20;
+	public static final WINNING_HEALTH:Float = 85;
+
 	public var sprTracker:FlxSprite;
 	private var isPlayer:Bool = false;
 	private var char:String = '';
@@ -32,19 +36,35 @@ class HealthIcon extends FlxSprite
 			var graphic = Paths.image(name, allowGPU);
 			var iSize:Float = Math.round(graphic.width / graphic.height);
 			loadGraphic(graphic, true, Math.floor(graphic.width / iSize), Math.floor(graphic.height));
-			iconOffsets[0] = (width - 150) / iSize;
-			iconOffsets[1] = (height - 150) / iSize;
+			var divisor:Float = Math.min(iSize, 2); // A winning icon shouldn't move the other ones
+			iconOffsets[0] = (width - 150) / divisor;
+			iconOffsets[1] = (height - 150) / divisor;
 			updateHitbox();
 
 			animation.add(char, [for(i in 0...frames.frames.length) i], 0, false, isPlayer);
 			animation.play(char);
 			this.char = char;
+			setHealth(lastHealth);
 
 			if(char.endsWith('-pixel'))
 				antialiasing = false;
 			else
 				antialiasing = ClientPrefs.data.antialiasing;
 		}
+	}
+
+	private var lastHealth:Float = 50;
+	/**
+	 * Chooses the normal, losing or winning icon (in that order on the image).
+	 * The ones that aren't on the image use the normal one.
+	 * @param health How well this character is doing, from 0 to 100
+	 */
+	public function setHealth(health:Float)
+	{
+		lastHealth = health;
+		if (animation.curAnim == null) return;
+		var frame:Int = health < LOSING_HEALTH ? 1 : (health > WINNING_HEALTH ? 2 : 0);
+		animation.curAnim.curFrame = frame < animation.curAnim.numFrames ? frame : 0;
 	}
 
 	public var autoAdjustOffset:Bool = true;

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="novaSquish.png">
+	<SubTexture name="sticker0000" x="0" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0001" x="0" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0002" x="0" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0003" x="0" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0004" x="334" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0005" x="334" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0006" x="334" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0007" x="334" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0008" x="668" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0009" x="668" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0010" x="668" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0011" x="668" y="0" width="334" height="295"/>
+	<SubTexture name="sticker0012" x="0" y="295" width="334" height="295"/>
+	<SubTexture name="sticker0013" x="0" y="295" width="334" height="295"/>
+	<SubTexture name="sticker0014" x="0" y="295" width="334" height="295"/>
+	<SubTexture name="sticker0015" x="0" y="295" width="334" height="295"/>
+	<SubTexture name="sticker0016" x="334" y="295" width="334" height="295"/>
+	<SubTexture name="sticker0017" x="334" y="295" width="334" height="295"/>
+	<SubTexture name="sticker0018" x="334" y="295" width="334" height="295"/>
+	<SubTexture name="sticker0019" x="334" y="295" width="334" height="295"/>
+</TextureAtlas>

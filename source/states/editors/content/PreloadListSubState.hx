@@ -147,7 +147,7 @@ class PreloadListSubState extends MusicBeatSubstate implements PsychUIEvent
 						showOutput('File must be inside assets/mods folder!', true);
 				}
 			}
-			else showOutput('File is not inside Psych Engine\'s folder!', true);
+			else showOutput('File is not inside Nover Engine\'s folder!', true);
 			#else
 			showOutput('Not supported!', true);
 			#end

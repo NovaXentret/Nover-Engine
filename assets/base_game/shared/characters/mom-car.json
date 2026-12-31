@@ -90,5 +90,11 @@
 	"camera_position": [0, 100],
 	"sing_duration": 4,
 	"scale": 1,
-	"_editor_isPlayer": false
+	"_editor_isPlayer": false,
+	"noteColors": {
+		"left": [-1482340, -1, -7001512],
+		"down": [-18734, -1, -4239239],
+		"up": [-1482340, -1, -7001512],
+		"right": [-18734, -1, -4239239]
+	}
 }

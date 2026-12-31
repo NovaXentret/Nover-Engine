@@ -1,6 +1,7 @@
 package backend.ui;
 
 import backend.ui.PsychUIBox.UIStyleData;
+import flixel.input.keyboard.FlxKey;
 
 class PsychUIDropDownMenu extends PsychUIInputText
 {
@@ -13,7 +14,11 @@ class PsychUIDropDownMenu extends PsychUIInputText
 	public var selectedIndex(default, set):Int = -1;
 	public var selectedLabel(default, set):String = null;
 
-	var _curFilter:Array<String>;
+	/** Shown while nothing was typed on the search bar **/
+	public var searchHint:FlxText;
+
+	var _isOpen:Bool = false;
+	var _closeKey:FlxKey = NONE;
 	var _itemWidth:Float = 0;
 	public function new(x:Float, y:Float, list:Array<String>, callback:Int->String->Void, ?width:Float = 100)
 	{
@@ -24,6 +29,7 @@ class PsychUIDropDownMenu extends PsychUIInputText
 		setGraphicSize(width, 20);
 		updateHitbox();
 		textObj.y += 2;
+		fieldWidth = Std.int(width); // Long names were getting cut off
 
 		button = new FlxSprite(behindText.width + 1, 0).loadGraphic(Paths.image('psych-ui/dropdown_button', 'embed'), true, 20, 20);
 		button.animation.add('normal', [0], false);
@@ -31,15 +37,26 @@ class PsychUIDropDownMenu extends PsychUIInputText
 		button.animation.play('normal', true);
 		add(button);
 
+		searchHint = new FlxText(0, 0, width - 4, 'Search...', 8);
+		searchHint.color = 0xFF888888;
+		add(searchHint);
+
 		onSelect = callback;
 
+		broadcastInputTextEvent = false; // Searching doesn't change anything
 		onChange = function(old:String, cur:String)
 		{
-			if(old != cur)
-			{
-				_curFilter = this.list.filter(function(str:String) return str.startsWith(cur));
-				showDropDown(true, 0, _curFilter);
-			}
+			if(old != cur && _closeKey == NONE) showDropDown(true);
+		}
+		onPressEnter = function(e)
+		{
+			if(_closeKey != NONE) return;
+			_closeKey = ENTER;
+			FlxG.stage.window.textInputEnabled = false;
+
+			var found:Array<PsychUIDropDownItem> = searchItems();
+			if(_isOpen && text.trim().length > 0 && found.length > 0) found[curScroll].onClick();
+			else showDropDown(false);
 		}
 		unfocus = function()
 		{
@@ -149,8 +166,15 @@ class PsychUIDropDownMenu extends PsychUIInputText
 					moveY = addition = curY = prevY = 0;
 			}
 			#end*/
-			if(wheel != 0) showDropDown(true, curScroll - wheel, _curFilter);
+			if(FlxG.keys.justPressed.ESCAPE) _closeKey = ESCAPE;
+			if(_closeKey != NONE)
+			{
+				// Stays focused until the key is released, so it doesn't do something else on the editor too
+				if(!FlxG.keys.anyPressed([_closeKey])) PsychUIInputText.focusOn = null;
+			}
+			else if(wheel != 0) showDropDown(true, curScroll - wheel);
 		}
+		if(PsychUIInputText.focusOn != this) _closeKey = NONE;
 	}
 
 	private function showDropDownClickFix()
@@ -163,56 +187,70 @@ class PsychUIDropDownMenu extends PsychUIInputText
 		}
 	}
 
-	public function showDropDown(vis:Bool = true, scroll:Int = 0, onlyAllowed:Array<String> = null)
+	/** Opening it turns the text field into a search bar, right above the list **/
+	public function showDropDown(vis:Bool = true, scroll:Int = 0)
 	{
+		searchHint.visible = false;
+		textObj.color = FlxColor.BLACK;
+		for (item in _items)
+			item.active = item.visible = item.marked = false;
+
 		if(!vis)
 		{
+			_isOpen = false;
+			curScroll = 0;
 			text = selectedLabel;
-			_curFilter = null;
-		}
-
-		curScroll = Std.int(Math.max(0, Math.min(onlyAllowed != null ? (onlyAllowed.length - 1) : (list.length - 1), scroll)));
-		if(vis)
-		{
-			var n:Int = 0;
-			for (item in _items)
-			{
-				if(onlyAllowed != null)
-				{
-					if(onlyAllowed.contains(item.label))
-					{
-						item.active = item.visible = (n >= curScroll);
-						n++;
-					}
-					else item.active = item.visible = false;
-				}
-				else
-				{
-					item.active = item.visible = (n >= curScroll);
-					n++;
-				}
-			}
-
-			var txtY:Float = behindText.y + behindText.height + 1;
-			for (num => item in _items)
-			{
-				if(!item.visible) continue;
-				item.x = behindText.x;
-				item.y = txtY;
-				txtY += item.height;
-				item.forceNextUpdate = true;
-			}
-			bg.scale.y = txtY - behindText.y + 2;
-			bg.updateHitbox();
-		}
-		else
-		{
-			for (item in _items)
-				item.active = item.visible = false;
-
 			bg.scale.y = 20;
 			bg.updateHitbox();
+			return;
 		}
+
+		if(!_isOpen)
+		{
+			_isOpen = true;
+			caretIndex = 0;
+			text = '';
+		}
+
+		var searching:Bool = text.trim().length > 0;
+		var found:Array<PsychUIDropDownItem> = searchItems();
+		curScroll = Std.int(Math.max(0, Math.min(found.length - 1, scroll)));
+		searchHint.visible = text.length < 1;
+		searchHint.setPosition(textObj.x + 2, textObj.y);
+		if(found.length < 1) textObj.color = FlxColor.RED;
+
+		var txtY:Float = behindText.y + behindText.height + 1;
+		for (num => item in found)
+		{
+			if(num < curScroll) continue;
+			// ENTER picks the first result, otherwise it shows what's selected now
+			item.marked = searching ? (num == curScroll) : (selectedIndex >= 0 && item == _items[selectedIndex]);
+			item.active = item.visible = true;
+			item.x = behindText.x;
+			item.y = txtY;
+			txtY += item.height;
+			item.forceNextUpdate = true;
+		}
+		bg.scale.y = txtY - behindText.y + 2;
+		bg.updateHitbox();
+	}
+
+	/** Has to contain every word that was typed, on any order. The ones that start with it go first. **/
+	function searchItems():Array<PsychUIDropDownItem>
+	{
+		var search:String = text.trim().toLowerCase();
+		if(search.length < 1) return _items;
+
+		var words:Array<String> = search.split(' ').filter(function(word:String) return word.length > 0);
+		var first:Array<PsychUIDropDownItem> = [];
+		var others:Array<PsychUIDropDownItem> = [];
+		for (item in _items)
+		{
+			var label:String = item.label != null ? item.label.toLowerCase() : '';
+			if(label.startsWith(search)) first.push(item);
+			else if(!Lambda.exists(words, function(word:String) return !label.contains(word))) others.push(item);
+		}
+		return first.concat(others);
 	}
 
 	public var broadcastDropDownEvent:Bool = true;
@@ -268,6 +306,12 @@ class PsychUIDropDownItem extends FlxSpriteGroup
 		textColor: FlxColor.BLACK,
 		bgAlpha: 1
 	};
+	public var markedStyle:UIStyleData = {
+		bgColor: 0xFFBBD6FF,
+		textColor: FlxColor.BLACK,
+		bgAlpha: 1
+	};
+	public var marked:Bool = false;
 
 	public var bg:FlxSprite;
 	public var text:FlxText;
@@ -294,7 +338,7 @@ class PsychUIDropDownItem extends FlxSpriteGroup
 		{
 			var overlapped:Bool = (FlxG.mouse.overlaps(bg, camera));
 
-			var style = overlapped ? hoverStyle : normalStyle;
+			var style = overlapped ? hoverStyle : (marked ? markedStyle : normalStyle);
 			bg.color = style.bgColor;
 			text.color = style.textColor;
 			bg.alpha = style.bgAlpha;

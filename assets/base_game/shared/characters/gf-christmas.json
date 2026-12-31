@@ -41,5 +41,11 @@
 	"healthbar_colors": [165, 0, 77],
 	"camera_position": [0, 0],
 	"sing_duration": 4,
-	"scale": 1
+	"scale": 1,
+	"noteColors": {
+		"left": [-1109967, -1, -9762808],
+		"down": [-12613067, -1, -15321070],
+		"up": [-1109967, -1, -9762808],
+		"right": [-12613067, -1, -15321070]
+	}
 }

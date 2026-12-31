@@ -61,7 +61,7 @@ class MobileOptionsSubState extends BaseOptionsMenu
 		addOption(option);
 
 		#if android
-		option = new Option('Storage Type', 'Which folder Psych Engine should use?', 'storageType', STRING,storageTypes);
+		option = new Option('Storage Type', 'Which folder Nover Engine should use?', 'storageType', STRING,storageTypes);
 		addOption(option);
 		#end
 

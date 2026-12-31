@@ -1,0 +1,25 @@
+{
+	"file": "default.fbx",
+	"animations": {
+		"idle": {"length": 0.6, "bounce": 1, "face": {"smile": 0.4}},
+		"singLEFT": {"base": "idle", "length": 0.6, "bounce": 0.25, "face": {"ee": 1, "smile": 0.3}},
+		"singRIGHT": {"mirror": "singLEFT", "face": {"ih": 1, "angry": 0.35}},
+		"singUP": {"base": "idle", "length": 0.6, "bounce": 0.25, "face": {"aa": 1, "surprised": 0.25}},
+		"singDOWN": {"base": "idle", "length": 0.6, "bounce": 0.25, "face": {"oh": 1, "angry": 0.3}},
+		"singLEFTmiss": {"base": "singLEFT", "length": 0.5, "face": {"ee": 0.6, "sad": 1}},
+		"singRIGHTmiss": {"mirror": "singLEFTmiss", "face": {"ih": 0.6, "sad": 1}},
+		"singUPmiss": {"base": "singUP", "length": 0.5, "face": {"aa": 0.6, "sad": 1}},
+		"singDOWNmiss": {"base": "singDOWN", "length": 0.5, "face": {"oh": 0.6, "sad": 1}},
+		"hey": {"base": "idle", "length": 0.7, "bounce": 0.3, "face": {"aa": 0.7, "smile": 0.8, "winkL": 1}},
+		"ugh": {"length": 0.95, "pose": {"hips": [0, -0.04, -0.1], "hipsTurn": [0, 0, 0], "spine": [-14, 0, 0], "neck": [-6, 0, 0], "head": [-18, 0, 8], "shoulderL": [0, 0, 14], "shoulderR": [0, 0, -14], "armL": [0.6, -0.6, 0.5], "forearmL": [0.1, 0.7, 0.7], "armR": [-0.6, -0.6, 0.5], "forearmR": [-0.1, 0.7, 0.7], "handL": [0, 0, 0], "handR": [0, 0, 0], "footL": [0.04, 0, 0.06], "footR": [-0.04, 0, -0.06], "kneeL": [0.2, 0, 1], "kneeR": [-0.3, 0, 1], "fists": [0.6, 0.6]}, "face": {"blink": 0.7, "angry": 0.6}, "keys": [
+			{"time": 0.12, "pose": {"hips": [0, -0.2, 0.08], "hipsTurn": [0, 0, 0], "spine": [30, 0, 0], "neck": [4, 0, 0], "head": [-20, 0, -8], "shoulderL": [0, 0, 0], "shoulderR": [0, 0, 0], "armL": [0.7, -0.65, 0.2], "forearmL": [0.6, -0.5, 0.6], "armR": [-0.7, -0.65, 0.2], "forearmR": [-0.6, -0.5, 0.6], "handL": [0, 0, 0], "handR": [0, 0, 0], "footL": [0.08, 0, 0.14], "footR": [-0.08, 0, -0.12], "kneeL": [0.2, 0, 1], "kneeR": [-0.3, 0, 1], "fists": [0, 0]}, "face": {"oh": 0.5, "aa": 0.7, "angry": 1}},
+			{"time": 0.24, "pose": {"hips": [0, -0.16, 0.06], "hipsTurn": [0, 0, 0], "spine": [25, 0, 0], "neck": [4, 0, 0], "head": [-16, 8, -8], "shoulderL": [0, 0, 0], "shoulderR": [0, 0, 0], "armL": [0.7, -0.65, 0.2], "forearmL": [0.6, -0.5, 0.6], "armR": [-0.7, -0.65, 0.2], "forearmR": [-0.6, -0.5, 0.6], "handL": [0, 0, 0], "handR": [0, 0, 0], "footL": [0.08, 0, 0.14], "footR": [-0.08, 0, -0.12], "kneeL": [0.2, 0, 1], "kneeR": [-0.3, 0, 1], "fists": [0, 0]}, "face": {"oh": 0.5, "aa": 0.7, "angry": 1}},
+			{"time": 0.42, "pose": {"hips": [0, -0.16, 0.06], "hipsTurn": [0, 0, 0], "spine": [25, 0, 0], "neck": [4, 0, 0], "head": [-16, -8, -8], "shoulderL": [0, 0, 0], "shoulderR": [0, 0, 0], "armL": [0.7, -0.65, 0.2], "forearmL": [0.6, -0.5, 0.6], "armR": [-0.7, -0.65, 0.2], "forearmR": [-0.6, -0.5, 0.6], "handL": [0, 0, 0], "handR": [0, 0, 0], "footL": [0.08, 0, 0.14], "footR": [-0.08, 0, -0.12], "kneeL": [0.2, 0, 1], "kneeR": [-0.3, 0, 1], "fists": [0, 0]}, "face": {"aa": 0.5, "angry": 1, "blink": 0.35}},
+			{"time": 0.6, "pose": {"hips": [0, -0.16, 0.06], "hipsTurn": [0, 0, 0], "spine": [25, 0, 0], "neck": [4, 0, 0], "head": [-16, 8, -8], "shoulderL": [0, 0, 0], "shoulderR": [0, 0, 0], "armL": [0.7, -0.65, 0.2], "forearmL": [0.6, -0.5, 0.6], "armR": [-0.7, -0.65, 0.2], "forearmR": [-0.6, -0.5, 0.6], "handL": [0, 0, 0], "handR": [0, 0, 0], "footL": [0.08, 0, 0.14], "footR": [-0.08, 0, -0.12], "kneeL": [0.2, 0, 1], "kneeR": [-0.3, 0, 1], "fists": [0, 0]}, "face": {"aa": 0.5, "angry": 1, "blink": 0.35}},
+			{"time": 0.95, "pose": {"hips": [0, -0.16, 0.06], "hipsTurn": [0, 0, 0], "spine": [25, 0, 0], "neck": [4, 0, 0], "head": [-16, 8, -8], "shoulderL": [0, 0, 0], "shoulderR": [0, 0, 0], "armL": [0.7, -0.65, 0.2], "forearmL": [0.6, -0.5, 0.6], "armR": [-0.7, -0.65, 0.2], "forearmR": [-0.6, -0.5, 0.6], "handL": [0, 0, 0], "handR": [0, 0, 0], "footL": [0.08, 0, 0.14], "footR": [-0.08, 0, -0.12], "kneeL": [0.2, 0, 1], "kneeR": [-0.3, 0, 1], "fists": [0, 0]}, "face": {"angry": 0.8, "blink": 0.4}}
+		]},
+		"firstDeath": {"base": "idle", "length": 2.3, "face": {"aa": 1, "surprised": 1}, "keys": [{"time": 1.5, "face": {"sad": 1, "blink": 1}}]},
+		"deathLoop": {"base": "idle", "length": 2, "loop": true, "bounce": 0, "face": {"sad": 1, "blink": 1}},
+		"deathConfirm": {"base": "hey", "length": 1.5, "face": {"aa": 1, "smile": 1, "angry": 0.4}}
+	}
+}

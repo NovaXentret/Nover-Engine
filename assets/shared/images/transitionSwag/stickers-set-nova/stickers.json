@@ -1,0 +1,14 @@
+{
+  "name": "stickers-set-nova",
+  "artist": "Various artists (stickers of Nova)",
+  "stickers": {
+    "nova": ["novaHeart", "novaHug", "novaCurl", "novaBonk", "novaHi", "novaDerp", "novaBlep", "novaBoop", "novaGoob", "novaKiss", "novaLaugh", "novaWheeze", "novaCry", "novaPaws", "novaSquish"]
+  },
+  "stickerPacks": {
+    "all": ["nova"]
+  },
+  "animated": {
+    "novaPaws": 12,
+    "novaSquish": 24
+  }
+}

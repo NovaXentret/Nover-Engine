@@ -63,6 +63,43 @@ class StrumNote extends FlxSprite
 		playAnim('static');
 	}
 
+	var charSkin:String = null;
+	var playerSkin:String = null;
+	/** Pass `null` to go back to the player's own note skin **/
+	public function setCharacterSkin(skin:String)
+	{
+		if(!Note.noteSkinExists(skin)) skin = null;
+		if(charSkin == skin) return;
+
+		if(charSkin == null) playerSkin = texture;
+		charSkin = skin;
+		texture = (skin != null) ? skin : playerSkin;
+	}
+
+	var charColors:Array<FlxColor> = null;
+	var charDisabledRGB:Bool = false;
+	/** Pass `null` to go back to the player's own colors **/
+	public function setCharacterColors(colors:Array<FlxColor>, disableRGB:Bool = false)
+	{
+		if(disableRGB && useRGBShader)
+		{
+			charDisabledRGB = true;
+			useRGBShader = rgbShader.enabled = false;
+		}
+		else if(!disableRGB && charDisabledRGB)
+		{
+			charDisabledRGB = false;
+			useRGBShader = true; // playAnim enables the shader when it's needed
+		}
+
+		if(charColors == colors) return; // Also keeps colors set by scripts
+		charColors = colors;
+
+		var wasEnabled:Bool = rgbShader.enabled;
+		rgbShader = new RGBShaderReference(this, colors != null ? Note.getCharacterPalette(colors) : Note.initializeGlobalRGBShader(noteData));
+		rgbShader.enabled = wasEnabled;
+	}
+
 	public function reloadNote()
 	{
 		var lastAnim:String = null;

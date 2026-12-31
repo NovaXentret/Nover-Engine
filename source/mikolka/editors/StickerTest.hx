@@ -72,7 +72,11 @@ class StickerTest extends MusicBeatState {
 		var loadWeekButton:PsychUIButton = new PsychUIButton(20, 150, "Play", function() {
             StickerSubState.STICKER_PACK = stickerPackInput.text;
             StickerSubState.STICKER_SET = stickerSetInput.text;
+            // Always shows the chosen set here
+            var chance = StickerSubState.RANDOM_CHANCE;
+            StickerSubState.RANDOM_CHANCE = 0;
             openSubState(new StickerSubState(null,s -> new StickerTest(s,stickerSetInput.text,stickerPackInput.text)));
+            StickerSubState.RANDOM_CHANCE = chance;
         });
 		tab.add(loadWeekButton);
 	}

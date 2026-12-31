@@ -4,6 +4,7 @@ import mikolka.vslice.freeplay.FreeplayState;
 import backend.WeekData;
 
 import objects.Character;
+import objects.Character3D;
 import flixel.FlxObject;
 import flixel.FlxSubState;
 import flixel.math.FlxPoint;
@@ -62,6 +63,7 @@ class GameOverSubstate extends MusicBeatSubstate
 	override function create()
 	{
 		instance = this;
+		backend.model3d.Wind.clear();
 
 		HapticUtil.vibrate(0, Constants.DEFAULT_VIBRATION_DURATION);
 
@@ -69,7 +71,7 @@ class GameOverSubstate extends MusicBeatSubstate
 
 		if(boyfriend == null)
 		{
-			boyfriend = new Character(PlayState.instance.boyfriend.getScreenPosition().x, PlayState.instance.boyfriend.getScreenPosition().y, characterName, true);
+			boyfriend = Character3D.create(PlayState.instance.boyfriend.getScreenPosition().x, PlayState.instance.boyfriend.getScreenPosition().y, characterName, true);
 			boyfriend.x += boyfriend.positionArray[0] - PlayState.instance.boyfriend.positionArray[0];
 			boyfriend.y += boyfriend.positionArray[1] - PlayState.instance.boyfriend.positionArray[1];
 		}

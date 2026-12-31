@@ -14,7 +14,7 @@ class OptionsState extends MusicBeatState
 		'Graphics',
 		'Visuals',
 		'Gameplay',
-		'P-Slice Options',
+		'Nover Engine Options',
 		'V-Slice Options',
 		#if TRANSLATIONS_ALLOWED  'Language', #end
 		#if (TOUCH_CONTROLS_ALLOWED || mobile)'Mobile Options' #end
@@ -56,7 +56,9 @@ class OptionsState extends MusicBeatState
 				openSubState(new options.GameplaySettingsSubState());
 			case 'Adjust Delay and Combo':
 				MusicBeatState.switchState(new options.NoteOffsetState());
-			case 'P-Slice Options':
+			case 'Secret':
+				openSubState(new novasthings.options.SecretSubState());
+			case 'Nover Engine Options':
 				openSubState(new PSliceSubState());
 			case 'V-Slice Options':
 				openSubState(new VSliceSubState());
@@ -96,6 +98,9 @@ class OptionsState extends MusicBeatState
 
 		bg.screenCenter();
 		add(bg);
+
+		if (ClientPrefs.data.spookyDanceFound) options.push('Secret');
+		curSelected = Std.int(Math.min(curSelected, options.length - 1));
 
 		grpOptions = new FlxTypedGroup<Alphabet>();
 		add(grpOptions);

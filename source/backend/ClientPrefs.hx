@@ -59,6 +59,10 @@ import states.InitState;
 	public var vsliceNaughtyness:Bool = #if mobile false #else true #end;
 	public var vsliceForceNewTag:Bool = false;
 
+	public var spookyDance:Bool = true;
+	public var spookyDanceFound:Bool = false; // Shows the "Secret" options
+	public var healthBarSkin:String = 'Default'; // Check novasthings.objects.ImageBar
+	public var characterNoteColors:String = 'Enabled'; // 'Enabled', 'Opponent Only', 'Disabled'
 	public var noteOffset:Int = 0;
 	public var arrowRGB:Array<Array<FlxColor>> = [
 		[0xFFC24B99, 0xFFFFFFFF, 0xFF3C1F56],

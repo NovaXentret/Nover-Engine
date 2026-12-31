@@ -5,13 +5,13 @@
 	xsi:schemaLocation="http://lime.openfl.org/project/1.0.4 http://lime.openfl.org/xsd/project-1.0.4.xsd">
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app unless="PROFILE_BUILD || mobile" title="Friday Night Funkin': P-Slice Engine"
-		file="PSliceEngine" packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice"
+	<app unless="PROFILE_BUILD || mobile" title="Friday Night Funkin': Nover Engine"
+		file="NoverEngine" packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice"
 		main="Main" version="3.4.2" company="mikolka9144" />
-	<app if="PROFILE_BUILD" title="P-Slice Engine Profiling build" file="PSliceEngine"
+	<app if="PROFILE_BUILD" title="Nover Engine Profiling build" file="NoverEngine"
 		packageName="com.mikolka9144.testPslice" package="com.mikolka9144.testPslice" main="Main"
 		version="3.4.2" company="mikolka9144" />
-	<app if="mobile" unless="PROFILE_BUILD" title="P-Slice Engine" file="PSliceEngine"
+	<app if="mobile" unless="PROFILE_BUILD" title="Nover Engine" file="NoverEngine"
 		packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice" main="Main"
 		version="3.4.2" company="mikolka9144" />
 	<!--Switch
@@ -37,7 +37,7 @@
 
 	<!-- ______________________ PSYCH ENGINE CUSTOMIZATION ______________________ -->
 
-	<!-- Compiles mod support for P-Slice. Feel free to disable if you're making a source mod -->
+	<!-- Compiles mod support for Nover Engine. Feel free to disable if you're making a source mod -->
 	<define name="MODS_ALLOWED" if="desktop || mobile" />
 
 	<section unless="debug">
@@ -304,7 +304,7 @@
 	the Flixel core focus lost screen-->
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
 
-	<!-- Let user access P-Slice files-->
+	<!-- Let user access Nover Engine files-->
 	<haxedef name="SHARE_MOBILE_FILES" if="mobile" />
 
 	<!--Disable

@@ -14,7 +14,8 @@ class LegacyScoreBars extends BaseStage {
         var scoreBg = game.healthBar; 
         game.updateScoreText = updateScoreText;
         #end
-        game.scoreTxt.setPosition(scoreBg.x + scoreBg.width - 190,scoreBg.y + 30);
+        // Bars with other sizes have the same center as the normal one, which is 19 pixels tall
+        game.scoreTxt.setPosition(scoreBg.x + scoreBg.width - 190,scoreBg.y + scoreBg.height + 11);
         game.scoreTxt.size = 20;
         game.scoreTxt.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
         updateScoreText();
